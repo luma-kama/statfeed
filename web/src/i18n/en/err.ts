@@ -1,0 +1,27 @@
+// web/src/i18n/en/err.ts — same keys as pt-BR/err.ts (parity locked in
+// en/index.ts via `satisfies`).
+export const err = {
+  errHostNotAllowed: 'Host not allowed.',
+  errOriginNotAllowed: 'Origin not allowed.',
+  errConnectionLimitReached: 'Connection limit reached.',
+  errPlayerNotFound: 'Player not found.',
+  errRouteNotFound: 'Route not found.',
+  errMatchNotFound: 'Match not found.',
+  errPeriodFieldsRequired: 'Name and start date are required.',
+  errInvalidId: 'Invalid ID.',
+  errPeriodNotFound: 'Period not found.',
+  errRankFieldsRequired: 'Playlist, rank and date are required.',
+  errSettingValueRequired: 'Value (text) is required.',
+  errNameRequired: 'Name is required.',
+  errNameTooLong: 'Name too long.',
+  errInvalidStartsOn: 'Invalid start date (YYYY-MM-DD).',
+  errInvalidEndsOn: 'Invalid end date (YYYY-MM-DD) or empty.',
+  errPeriodEndBeforeStart: 'End date cannot be before start date.',
+  errUnknownField: 'Unknown field.',
+  errInvalidPlaylist: 'Invalid playlist.',
+  errInvalidRank: 'Invalid rank.',
+  errInvalidDivision: 'Division must be 1-4 or empty.',
+  errInvalidRecordedAt: 'Invalid recorded date.',
+  errTournamentAlreadyActive: 'A tournament is already in progress.',
+  errTournamentNotActive: 'No tournament in progress.',
+};

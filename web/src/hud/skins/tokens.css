@@ -1,0 +1,192 @@
+/* web/src/hud/skins/tokens.css
+   SINGLE source of the HUD's visual values. No component or skin.css may contain a
+   hex/rgb/hsl, a literal duration or a cubic-bezier outside this file (guardrail in
+   tokens.test.ts). Values = the "reference" look (identical to the original hud.css
+   from the broadcast redesign). TEAM colors come from the API at runtime via
+   --team (injected inline), corrected for contrast in the core (format.ts) — they
+   are not skin tokens. Alpha variants use
+   color-mix(in srgb, var(--base) N%, transparent|black|white). */
+:root {
+  color-scheme: dark;
+
+  /* ── surfaces ─────────────────────────────── */
+  --bg: #070c16;
+  --surface-0: #0e1626; /* panels */
+  --surface-1: #121b2e; /* cards, top of the gradient */
+  --surface-2: #101827; /* clock block / highlight */
+  --surface-inset: #0a1120; /* internal tracks (boost, pressure) */
+  --border: color-mix(in srgb, white 6%, transparent);
+  --divider: color-mix(in srgb, white 8%, transparent);
+  --inner-light: color-mix(in srgb, white 14%, transparent);
+
+  /* ── text ─────────────────────────────────── */
+  --text-primary: #e8eefc;
+  --text-secondary: #cbd5e1;
+  --text-muted: color-mix(in srgb, var(--text-primary) 55%, transparent);
+
+  /* ── accents ──────────────────────────────── */
+  --accent-score: #ffd75e; /* score amber */
+  --accent-me: #34d399; /* user signature green */
+  --me-surface-0: #14261f; /* top of my-card gradient */
+  --me-surface-1: #101d1a; /* bottom of my-card gradient */
+  --positive: #4ade80;
+  --negative: #f87171;
+  --danger: #ef4444;
+  --neutral: #64748b;
+  --on-accent: #06101e; /* dark text over a vivid color */
+
+  /* ── stats (one color per stat: icon, value, timeline) ── */
+  --stat-goal: #ffd75e;
+  --stat-assist: #7dd3fc;
+  --stat-save: #86efac;
+  --stat-shot: #cbd5e1;
+  --stat-touch: #cbd5e1;
+  --stat-demo: #fca5a5;
+  --stat-boost: #ffd75e;
+
+  /* ── team: fallback when the API comes back gray outside a real match ── */
+  --team-0-fallback: #1878e8;
+  --team-1-fallback: #f2842c;
+  --team-0-hi: #4da3ff;
+  --team-1-hi: #ffb066;
+
+  /* ── recurring / storyline (rematch) ─────── */
+  --accent-recurring: #c084fc;
+  --recurring-glow: #a855f7;
+  --recurring-0: #221433;
+  --recurring-1: #1a1028;
+  --recurring-label: #d8b4fe;
+  --recurring-ink: #e9d5ff;
+
+  /* ── banners ─────────────────────────────── */
+  --banner-choose-0: #14203a;
+  --banner-choose-1: #1b2b4d;
+  --tilt-0: #450a0a;
+  --tilt-1: #7f1d1d;
+
+  /* ── boost (bar + ember for bBoosting) ───── */
+  --boost-grad-0: #b97708;
+  --ember-0: #ff8c00;
+  --ember-text: #ffae4d;
+
+  /* ── typography ───────────────────────────── */
+  --font-display: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  --tracking-caps: 3px;
+
+  /* Multi-language: the bundled Rajdhani is a LATIN subset — it has no glyphs for
+     Cyrillic, kana/kanji, Han, Hebrew or Arabic (measured). These three follow the
+     tokens above by default and get overridden by [data-script] when the chosen
+     language uses a different writing system. */
+  --font-script: var(--font-display);
+  --tracking-script: var(--tracking-caps);
+  --caps-script: uppercase;
+
+  /* ── geometry ─────────────────────────────── */
+  --radius: 4px;
+  --radius-pin: 8px;
+  --edge-width: 5px;
+
+  /* ── effects ──────────────────────────────── */
+  --shadow-panel: 0 4px 14px color-mix(in srgb, black 35%, transparent);
+  --glow-score: 0 0 16px color-mix(in srgb, var(--accent-score) 35%, transparent);
+  --glow-me: 0 0 20px color-mix(in srgb, var(--accent-me) 28%, transparent);
+  --fx-level: 1; /* 0 = no decorative effects, 1 = standard, 2 = maximum */
+
+  /* ── fluid typography (scales with a ceiling) ────
+     Reusable steps for text that needs to track the viewport without blowing up on
+     a full-screen monitor (dashboards) or disappearing in the current compact
+     overlay. Fluid unit = vh, same as the rest of the HUD already uses; the
+     ceiling (the clamp's 3rd value) is what's missing today: every hud.css
+     selector invents its own clamp() with no shared limit. --fs-sm is the informal
+     clamp that already existed loose in .intro-kicker, just centralized here — not
+     a retroactive migration of hud.css's other clamp()s (out of scope here).*/
+  --fs-xs: clamp(11px, 1.4vh, 20px);
+  --fs-sm: clamp(13px, 1.9vh, 30px);
+  --fs-md: clamp(16px, 2.6vh, 44px);
+  --fs-lg: clamp(24px, 4.5vh, 80px);
+  --fs-xl: clamp(40px, 9vh, 160px);
+
+  /* ── motion ───────────────────────────────── */
+  --delay-1: 0.12s; /* intro choreography: arena */
+  --delay-2: 0.26s; /* matchup panels */
+  --delay-3: 0.5s; /* VS + roster names */
+  --delay-4: 0.75s; /* storyline + session */
+  --dur-fast: 0.25s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.45s;
+  --dur-slower: 0.6s;
+  --dur-pulse: 1.5s; /* infinite pulses (OT clock, tilt, rare) */
+  --ease-broadcast: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.2, 1.6, 0.4, 1); /* number overshoot */
+
+  /* CONTINUOUS pair, for a bar that updates on every incoming stat_event (live
+     rating, progress-to-record) — the --dur-* above are ONE-SHOT entry
+     choreography (intro, cut-in), not meant for a transition that repeats on
+     every new value. */
+  --dur-continuous: 0.5s;
+  --ease-continuous: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Carta do lance ──────────────────
+     Only the names that had no equivalent already: --dur-act (act-1→act-2
+     transition) reuses --dur-slower, --dur-breathe (emblem pulse) reuses
+     --dur-pulse, and the stinger reuses --dur-slower + --ease-broadcast — rule:
+     don't mint a token for a value that's already sitting right next to an
+     existing one, unless a side-by-side shows a real need. --glow-team/--foil-rare/--frame-team stay OUT of :root on purpose:
+     they read var(--team), and --team only exists on the element that sets it
+     inline (GoalReplay.tsx) — declaring them here would "freeze" at :root's
+     empty --team (see hud.css's .goal-card rule, same var()-freezing note as
+     the mock's). */
+  --ease-slam: cubic-bezier(0.7, 0, 0.84, 0); /* the GOL block's title: cuts in fast, decelerates hard */
+  --dur-ambient: 60s; /* "GOL · GOL" marquee drifting behind the card */
+  /* extrusion depth for the GOL block's letters and the nick, in `em` so ONE
+     token serves both type sizes (the title's 24cqw-ish and the nick's ~4.2cqw) —
+     compared side by side against the mock, a single relative depth read fine at
+     both sizes; no 2nd token. */
+  --extrude: 0.05em;
+
+  /* "Effectively off" — the same value --dur-continuous already uses to collapse
+     under reduced-motion (not a new visual token, it's the same number pulled out
+     with a name, so the tokens.test.ts guardrail doesn't flag a literal in
+     hud.css). Used only in POSITIONAL overrides of animation-duration
+     (.moment.rare under calm mode/reduced-motion, hud.css) — zeroes the entry
+     position without touching the pulse position. */
+  --dur-instant: 0.01s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-continuous: 0.01s; }
+}
+/* Does NOT collapse --dur-fast/-base/-slow/-slower here — a previous attempt was
+   reverted after a visual regression: those tokens are SHARED with continuous live
+   transitions (`.pressure-fill`/`.pressure-ball`, `.poss-bar i`,
+   `.tl-elapsed`/`.tl-now`, `.sg-fill` — hud.css), and collapsing the TOKEN made
+   those bars jump mid-point. The fix now lives on the CONSUMER side — each entry
+   selector zeroes its own `animation` under `[data-calmo='1']`/
+   `prefers-reduced-motion`, without touching any token — see hud.css (the "entry
+   choreography" block) and skins/broadcast/skin.css (bc-demo-shake/bc-table-in/
+   bc-sweep, which are keyframes OWNED by the default skin and don't go through
+   this file). */
+
+/* ── stacks per writing system ───────────────────────────────────────────────
+   SYSTEM fonts: bundling Noto CJK would cost over 5 MB per weight.
+   The 3px tracking is the house signature, but it isn't universal:
+   CJK and Hebrew have no uppercase, and ARABIC is connected cursive —
+   letter-spacing breaks the ligatures, so it goes to zero there. */
+:root[data-script='cyrillic'] { --font-script: 'Segoe UI', 'Noto Sans', system-ui, sans-serif; }
+:root[data-script='jp'] {
+  --font-script: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', 'Hiragino Sans', system-ui, sans-serif;
+  --tracking-script: 1px; --caps-script: none;
+}
+:root[data-script='sc'] {
+  --font-script: 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --tracking-script: 1px; --caps-script: none;
+}
+:root[data-script='hebrew'] {
+  --font-script: 'Segoe UI', 'Arial Hebrew', system-ui, sans-serif;
+  --tracking-script: 1px; --caps-script: none;
+}
+:root[data-script='arabic'] {
+  --font-script: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+  --tracking-script: 0; --caps-script: none;
+}

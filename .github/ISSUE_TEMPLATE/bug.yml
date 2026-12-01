@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work. Statfeed is released as-is, so there is no promise of a reply or a fix.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Statfeed is released **as-is**: reports are read, but there is no promise of a reply or a fix.
+
+        **Security problems: do not use this form.** Use the private report link on the issue chooser (see SECURITY.md).
+
+        **This issue will be public.** Paste only the doctor report made with `--share`; leave out your Windows account name, the installer's JSON line and anything else personal.
+  - type: input
+    id: version
+    attributes:
+      label: Statfeed version
+      description: The `version` field of the doctor report below, or the release tag you installed.
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (from source)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Steps to reproduce, and what you saw on screen.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor report
+      description: |
+        Windows install: `& "$env:LOCALAPPDATA\Programs\Statfeed\Statfeed.cmd" doctor --json --share`
+        From source: `npm run -s doctor -- --json --share`
+        `--share` hides your home folder, user name and computer name. Remove your Windows account name from anything else you paste (for example the installer's JSON line).
+      render: json
+    validations:
+      required: true

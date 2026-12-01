@@ -1,0 +1,168 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rule parity between live capture and rebuild > golden: the stat_events sequence of both paths 1`] = `
+{
+  "live": [
+    {
+      "gameTime": 300,
+      "metadata": {
+        "ot": false,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "Vantage",
+      "type": "KickoffWon",
+    },
+    {
+      "gameTime": 300,
+      "metadata": {
+        "goalSpeed": 87.5,
+        "height": 2,
+        "lastTouchId": 2,
+        "lastTouchTeam": 1,
+        "ot": false,
+        "shotDist": 22.5,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "Vantage",
+      "type": "Goal",
+    },
+    {
+      "gameTime": 300,
+      "metadata": {
+        "ot": false,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "rival",
+      "type": "Assist",
+    },
+    {
+      "gameTime": 240,
+      "metadata": {
+        "ballSpeed": 43.6,
+        "ot": false,
+        "side": "offensive",
+        "t0": 1,
+        "t1": 0,
+        "x": 907.79,
+        "y": -5024.37,
+        "z": 536.49,
+      },
+      "player": "rival",
+      "type": "CrossbarHit",
+    },
+    {
+      "gameTime": 0,
+      "metadata": {
+        "ot": true,
+        "t0": 1,
+        "t1": 1,
+      },
+      "player": "rival",
+      "type": "KickoffWon",
+    },
+    {
+      "gameTime": 0,
+      "metadata": {
+        "goalSpeed": 61.25,
+        "height": 1.2,
+        "lastTouchId": 2,
+        "lastTouchTeam": 1,
+        "ot": true,
+        "shotDist": 37.3,
+        "t0": 1,
+        "t1": 1,
+      },
+      "player": "rival",
+      "type": "Goal",
+    },
+  ],
+  "rebuilt": [
+    {
+      "gameTime": 300,
+      "metadata": {
+        "ot": false,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "Vantage",
+      "type": "KickoffWon",
+    },
+    {
+      "gameTime": 300,
+      "metadata": {
+        "goalSpeed": 87.5,
+        "height": 2,
+        "lastTouchId": 2,
+        "lastTouchTeam": 1,
+        "ot": false,
+        "shotDist": 22.5,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "Vantage",
+      "type": "Goal",
+    },
+    {
+      "gameTime": 300,
+      "metadata": {
+        "ot": false,
+        "t0": 0,
+        "t1": 0,
+      },
+      "player": "rival",
+      "type": "Assist",
+    },
+    {
+      "gameTime": 240,
+      "metadata": {
+        "ballSpeed": 43.6,
+        "ot": false,
+        "side": "offensive",
+        "t0": 1,
+        "t1": 0,
+        "x": 907.79,
+        "y": -5024.37,
+        "z": 536.49,
+      },
+      "player": "rival",
+      "type": "CrossbarHit",
+    },
+    {
+      "gameTime": 0,
+      "metadata": {
+        "ot": true,
+        "t0": 1,
+        "t1": 1,
+      },
+      "player": "rival",
+      "type": "KickoffWon",
+    },
+    {
+      "gameTime": 0,
+      "metadata": {
+        "goalSpeed": 61.25,
+        "height": 1.2,
+        "lastTouchId": 2,
+        "lastTouchTeam": 1,
+        "ot": true,
+        "shotDist": 37.3,
+        "t0": 1,
+        "t1": 1,
+      },
+      "player": "rival",
+      "type": "Goal",
+    },
+  ],
+}
+`;
+
+exports[`rule parity between live capture and rebuild > golden: where the two paths disagree today 1`] = `
+{
+  "diff": [],
+  "n": 6,
+  "nRebuilt": 6,
+}
+`;

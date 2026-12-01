@@ -1,0 +1,14 @@
+/* server/fixtures/skins/example-external/tokens.css
+   EXAMPLE skin for the external loader (S4) — a real test fixture (QA + manual
+   verification), not the "house skin" (that's S12). Shows the minimum package: just
+   manifest.json + tokens.css is already a valid skin (the "20-minute theme" case).
+   Scoped under :root[data-theme='example-external'], same as any internal skin (see
+   SKINS.md) — the core doesn't know the difference between internal and external,
+   it only reads the data-theme attribute that useSkin.ts applies on <html>. */
+:root[data-theme='example-external'] {
+  --bg: #050505;
+  --surface-0: #0a0a0f;
+  --surface-1: #101018;
+  --accent-score: #ff2fd0;
+  --accent-me: #2fe6ff;
+}

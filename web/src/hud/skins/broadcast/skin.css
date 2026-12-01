@@ -1,0 +1,239 @@
+/* web/src/hud/skins/broadcast/skin.css
+   Styling for the Broadcast skin through the core's hooks. Scoped under
+   [data-theme="broadcast"]. Only var(--token) and color-mix — no hex/duration here
+   (guardrail in skins/tokens.test.ts). The palette comes from broadcast/tokens.css. */
+
+/* background: night studio — the light comes from the elements, not the
+   background. The ornament slot carries the diagonal texture + a subtle cool
+   glow at the top. */
+:root[data-theme='broadcast'] body {
+  background: var(--bg);
+}
+[data-theme='broadcast'] .hud-ornament[data-slot='bg'] {
+  background:
+    radial-gradient(1500px 620px at 50% -12%, color-mix(in srgb, var(--stat-goal) 5%, transparent), transparent 62%),
+    radial-gradient(1200px 500px at 50% 112%, color-mix(in srgb, var(--accent-score) 3%, transparent), transparent 60%),
+    repeating-linear-gradient(45deg, transparent 0 21px, color-mix(in srgb, white 1.2%, transparent) 21px 22px);
+}
+
+/* "glass" panels: vertical gradient (lighter at the top), a luminous cool 1px
+   border, soft outer shadow, sheen at the top. The surfaces already come from
+   the tokens. */
+[data-theme='broadcast'] .panel,
+[data-theme='broadcast'] .topscorers,
+[data-theme='broadcast'] .timeline,
+[data-theme='broadcast'] .live-right > *:not(.topscorers) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--surface-1)), var(--surface-0));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, white 9%, transparent);
+}
+/* player cards: glass + a side wash in the team color (the edge alone doesn't
+   identify the team from afar); my card swaps the wash for the signature green.
+   This rule's own box-shadow (0,2,0) already beats
+   the core's .pcard (0,1,0) — the scoreboard card's top edge light would never render
+   under broadcast (the DEFAULT skin). Folded in here instead of relying on
+   the core: FIRST shadow in the list paints on top. */
+[data-theme='broadcast'] .pcard {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--team) 14%, transparent), transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--surface-1)), var(--surface-0));
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--team) 65%, white), var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, white 9%, transparent);
+}
+[data-theme='broadcast'] .pcard[data-me] {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-me) 12%, transparent), transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--me-surface-1)), var(--surface-0));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-me) 65%, white), var(--glow-me), var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, white 9%, transparent);
+}
+
+/* ── scoreboard: beveled parallelograms, tinted halves + glow on the edge ──
+   Same trap as .pcard above — this rule's own
+   background/box-shadow (0,2,0) already beats the core's plate-3b additions
+   (0,1,0), so broadcast (the DEFAULT skin) never showed the radial top light
+   or the bevel edges. Folded the plate recipe in here, on broadcast's own
+   surface tokens (var(--surface-0) base, not core's raw var(--team) 55%
+   black) — same light/bevel/glow LANGUAGE the core carries, not a pixel copy
+   (this skin's glass identity stays glass). --glow-team is declared on the
+   core's .team-block (hud.css) and resolves fine here too: no OTHER rule
+   redeclares that specific custom property, so there's nothing to lose the
+   cascade against for THAT property alone. */
+[data-theme='broadcast'] .scorebar { position: relative; }
+[data-theme='broadcast'] .team-block {
+  background:
+    radial-gradient(ellipse 70% 140% at 20% -20%, color-mix(in srgb, var(--team) 70%, white), transparent 65%),
+    linear-gradient(135deg, color-mix(in srgb, var(--team) 62%, var(--surface-0)), color-mix(in srgb, var(--team) 26%, var(--surface-0)));
+  box-shadow:
+    inset 0 0 42px color-mix(in srgb, white 10%, transparent),
+    inset 2px 2px 0 color-mix(in srgb, var(--team) 70%, white),
+    inset -2px -2px 0 color-mix(in srgb, black 30%, transparent),
+    var(--glow-team);
+}
+[data-theme='broadcast'] .team-block.right {
+  background:
+    radial-gradient(ellipse 70% 140% at 80% -20%, color-mix(in srgb, var(--team) 70%, white), transparent 65%),
+    linear-gradient(225deg, color-mix(in srgb, var(--team) 62%, var(--surface-0)), color-mix(in srgb, var(--team) 26%, var(--surface-0)));
+}
+[data-theme='broadcast'] .center-block { box-shadow: 0 6px 22px color-mix(in srgb, black 55%, transparent); }
+/* overtime: the clock block gets a slowly pulsing amber border */
+[data-theme='broadcast'] .center-block:has(.clock.ot) {
+  border: 1px solid color-mix(in srgb, var(--accent-score) 75%, transparent);
+  animation: pulse var(--dur-pulse) ease-in-out infinite;
+}
+/* The loop animates the .center-block ANCESTOR, so hud.css's `.fx-off .clock`
+   never reached it. --fx-level: 0 and calm = NO loop (reduced-motion: see the
+   media block at the end of this file). The gates are doubled/compounded so
+   they beat the rule above on specificity, not on source order; data-theme
+   and data-calmo both live on <html>, hence the compound selector. */
+[data-theme='broadcast'] .fx-off .center-block:has(.clock.ot),
+:root:root[data-calmo='1'][data-theme='broadcast'] .center-block:has(.clock.ot) { animation: none; }
+
+/* ── possession/pressure bar ──────────────────────── */
+[data-theme='broadcast'] .pressure-track { background: var(--surface-inset); border: 1px solid var(--border); border-radius: 3px; }
+[data-theme='broadcast'] .pressure-fill { border-radius: 2px; opacity: 0.95; }
+[data-theme='broadcast'] .pressure-ball { color: var(--text-primary); filter: drop-shadow(0 0 8px color-mix(in srgb, white 85%, transparent)); }
+[data-theme='broadcast'] .poss-end { text-shadow: 0 0 10px color-mix(in srgb, white 12%, transparent); }
+
+/* ── player cards (glass) ─────────────────────────── */
+[data-theme='broadcast'] .pcard-edge { width: 4px; box-shadow: 3px 0 12px color-mix(in srgb, var(--team) 55%, transparent); }
+/* platform icon inside a beveled hexagon tinted with the team color */
+[data-theme='broadcast'] .platform-icon {
+  width: 20px; height: 20px; padding: 2px; box-sizing: border-box;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--team) 38%, var(--surface-2));
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+/* the two smaller card sizes (compact, strip): the hexagon follows the name's size, never past its 20px */
+[data-theme='broadcast'] .pcards[data-density='compact'] .platform-icon,
+[data-theme='broadcast'] .pcards[data-density='strip'] .platform-icon { width: min(20px, calc(var(--pc-name) * 1.25)); height: min(20px, calc(var(--pc-name) * 1.25)); }
+/* SCORE: the most luminous element on the card */
+[data-theme='broadcast'] .pcard-score { text-shadow: var(--glow-score); }
+/* DEMOLISHED badge: red-orange chip with a short shake entrance */
+[data-theme='broadcast'] .demo-badge {
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  border-color: color-mix(in srgb, var(--stat-demo) 70%, transparent);
+  color: var(--stat-demo);
+  animation: bc-demo-shake var(--dur-slow) var(--ease-broadcast);
+}
+@keyframes bc-demo-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='broadcast'] .demo-badge { animation: none; }
+}
+
+/* ── right column: top scorers, moment, tables ────── */
+[data-theme='broadcast'] .ts-count { border-radius: 2px; }
+
+/* moment card: radial glow (team color) behind the central icon + giant title.
+   The assets/moment/*.svg slot can bring more elaborate art; here the glow +
+   core icon already deliver "radial glow + styled central element". */
+[data-theme='broadcast'] .moment { position: relative; overflow: hidden; }
+[data-theme='broadcast'] .moment::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(58% 52% at 50% 42%, color-mix(in srgb, var(--team) 28%, transparent), transparent 70%);
+}
+[data-theme='broadcast'] .moment > * { position: relative; z-index: 1; }
+[data-theme='broadcast'] .moment-title { color: var(--team); text-shadow: 0 0 26px color-mix(in srgb, var(--team) 45%, transparent); }
+[data-theme='broadcast'] .moment-icon { filter: drop-shadow(0 0 32px var(--team)); }
+[data-theme='broadcast'] .moment-speed { color: var(--accent-score); }
+/* The "glass panel" rule near the top of this
+   file ([data-theme='broadcast'] .live-right > *:not(.topscorers), (0,3,0))
+   sets `border: 1px solid var(--border)` — which BEATS the core's
+   .moment.rare (0,2,0) on specificity AND, because `border` is a shorthand,
+   resets `border-image` to `none` in the process (the core's foil border
+   never painted under broadcast). Doubling the attribute selector here is
+   the SAME idiom hud.css already uses for [data-calmo='1']
+   (:root:root[data-calmo='1']) to explicitly beat a same-file skin rule —
+   (0,4,0) beats (0,3,0) beyond any doubt, no reliance on source order.
+   `--foil-rare` itself is NOT redeclared: the core's .moment.rare already
+   sets that custom property, and this rule doesn't touch it — nothing here
+   competes with it in the cascade for that one property. */
+[data-theme='broadcast'][data-theme='broadcast'] .moment.rare {
+  border: 5px solid;
+  border-image: var(--foil-rare) 1;
+  box-shadow: inset 0 0 60px color-mix(in srgb, var(--accent-recurring) 45%, transparent), 0 0 34px color-mix(in srgb, var(--accent-recurring) 55%, transparent);
+}
+/* "light sweep": a shine sweeps the card once on entry; disappears with --fx-level:0 */
+[data-theme='broadcast'] .moment::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; z-index: 2; pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, white 14%, transparent), transparent);
+  transform: translateX(-160%);
+  animation-name: bc-sweep;
+  animation-duration: calc(var(--fx-level) * var(--dur-slower));
+  animation-timing-function: var(--ease-broadcast);
+}
+@keyframes bc-sweep { to { transform: translateX(320%); } }
+
+/* rotating tables: caps title with a gradient underline + slide-in entrance */
+[data-theme='broadcast'] .rtable-title { position: relative; padding-bottom: 8px; }
+[data-theme='broadcast'] .rtable-title::after {
+  content: ''; position: absolute; left: 25%; right: 25%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-score) 70%, transparent), transparent);
+}
+[data-theme='broadcast'] .rtable { animation: bc-table-in var(--dur-base) var(--ease-broadcast); }
+@keyframes bc-table-in { from { opacity: 0; transform: translateX(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='broadcast'] .moment::after { animation: none; }
+}
+
+/* ── timeline (ruler) + glass tooltip ──────────────── */
+[data-theme='broadcast'] .tl-axis { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--stat-goal) 20%, var(--border)), transparent); }
+[data-theme='broadcast'] .tl-dot {
+  background: var(--surface-0);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--team) 45%, transparent), inset 0 0 6px color-mix(in srgb, var(--team) 20%, transparent);
+}
+/* goal: double ring (the core's border + an outer ring) + glow */
+[data-theme='broadcast'] .tl-pin.goal .tl-dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-score) 35%, transparent), 0 0 16px color-mix(in srgb, var(--accent-score) 40%, transparent);
+}
+/* tooltip as a mini glass card with an arrow */
+[data-theme='broadcast'] .tl-tip { box-shadow: var(--shadow-panel); }
+[data-theme='broadcast'] .tl-tip::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: var(--surface-2);
+}
+/* running score on the goal pin + playhead with an amber glow */
+[data-theme='broadcast'] .tl-gscore { text-shadow: 0 0 12px color-mix(in srgb, var(--accent-score) 45%, transparent); }
+[data-theme='broadcast'] .tl-now { box-shadow: 0 0 14px color-mix(in srgb, var(--accent-score) 70%, transparent); }
+/* amber OT segment */
+[data-theme='broadcast'] .tl-ot {
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+  border-left-color: color-mix(in srgb, var(--accent-score) 60%, transparent);
+}
+[data-theme='broadcast'] .tl-ot-label { text-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 40%, transparent); }
+
+/* ── current session ──────────────────────────────── */
+[data-theme='broadcast'] .session-vd .w { text-shadow: 0 0 16px color-mix(in srgb, var(--positive) 45%, transparent); }
+[data-theme='broadcast'] .session-vd .l { text-shadow: 0 0 16px color-mix(in srgb, var(--negative) 40%, transparent); }
+
+/* ── IDLE/INTRO/POSTGAME screens (same glass language) ── */
+/* sober IDLE: the wordmark gets only a minimal halo on the accent; no neon */
+[data-theme='broadcast'] .logo span { text-shadow: 0 0 28px color-mix(in srgb, var(--accent-score) 22%, transparent); }
+/* form tower: the sparkline stroke gets a minimal halo (it's the line's living element) */
+[data-theme='broadcast'] .tw-spark polyline:not(.trail) { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-score) 35%, transparent)); }
+[data-theme='broadcast'] .arena-badge { color: var(--stat-goal); filter: drop-shadow(0 0 34px color-mix(in srgb, var(--stat-goal) 45%, transparent)); }
+[data-theme='broadcast'] .intro-arena h2 { text-shadow: 0 0 26px color-mix(in srgb, var(--stat-goal) 22%, transparent); }
+/* POSTGAME: the winner gets the amber glow treatment (WIN already uses --accent-score).
+   `text-shadow` is a SHORTHAND — this rule must not
+   REPLACE the base's extrusion layers (podium.css's `.podium-result` — var(--extrude)
+   ×2 + the soft drop shadow) instead of adding to them, because (0,3,0: attribute +
+   2 classes) beats the base (0,2,0). Same cascade trap as the scoreboard. So: repeat the
+   extrusion here (shorthands don't compose across rules) and ADD the glow as a 4th
+   layer, instead of overwriting. */
+[data-theme='broadcast'] .podium-result.win {
+  text-shadow: var(--extrude) var(--extrude) 0 var(--on-accent), calc(var(--extrude) * 2) calc(var(--extrude) * 2) 0 var(--on-accent),
+    calc(var(--extrude) * 3) calc(var(--extrude) * 3) 10px color-mix(in srgb, black 45%, transparent),
+    0 0 60px color-mix(in srgb, var(--accent-score) 55%, transparent);
+}
+
+/* ── performance: decorative effects respect reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='broadcast'] .rtable,
+  [data-theme='broadcast'] .center-block:has(.clock.ot) { animation: none; }
+}

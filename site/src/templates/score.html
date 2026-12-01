@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="{{__lang__}}" dir="{{__dir__}}"{{__script_attr__}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{__redirect__}}
+<title>{{score.title}}</title>
+<meta name="description" content="{{score.meta.description}}">
+{{__head_i18n__}}
+{{__head_seo__}}
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230d1220%27/><text x=%2734%27 y=%2746%27 font-family=%27Verdana,sans-serif%27 font-size=%2738%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23ffd75e%27>S</text></svg>">
+<link rel="stylesheet" href="{{base}}statfeed.css">
+<style>
+/* ---- Score page: scale ruler + the autopsy scoreboard ---- */
+.scale-ruler { margin: 1.6rem 0 .4rem; }
+.scale-track {
+  position: relative; height: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border);
+}
+.scale-track .seg-blind {
+  position: absolute; top: 0; bottom: 0; left: 90%; right: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 6px,
+    color-mix(in srgb, var(--text-muted) 25%, transparent) 6px 8px);
+}
+.scale-tick {
+  position: absolute; top: -5px; width: 2px; height: 20px;
+  background: var(--text-secondary); transform: skewX(var(--skew));
+}
+.scale-tick.median { background: var(--accent-score); box-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 50%, transparent); }
+.scale-labels { position: relative; height: 2.6rem; margin-top: .5rem; font-size: .72rem; color: var(--text-muted); }
+.scale-labels span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.scale-labels .median { color: var(--accent-score); font-weight: 700; }
+/* The 9.5+ caption is centered on a point at 90% of the track; nowrap, its right half ran past the page edge in
+   German, Japanese and Russian. On a narrow page it wraps inside a width that keeps it on the page (a third line
+   ends inside the .4rem margin under the ruler, so the box keeps its height). */
+@container (max-width: 560px) {
+  .scale-labels span:last-child { white-space: normal; width: max-content; max-width: 6rem; }
+}
+.case-card { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+@media (max-width: 720px) { .case-card { grid-template-columns: 1fr; } }
+.case-side { padding: 1.2rem 1.4rem; }
+.case-side .who { font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem; }
+.case-side .verdict-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2rem; padding: 0 .5rem; margin-bottom: .6rem;
+  font-weight: 700; font-style: italic; font-size: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent-score) 55%, transparent);
+  border-radius: var(--radius); color: var(--accent-score);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+}
+.case-side ul { list-style: none; padding: 0; margin: 0; font-size: .9rem; color: var(--text-secondary); display: grid; gap: .25rem; }
+/* the game's TAB line, like on the scoreboard: mini caps label + tabular number */
+.tab-line { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: .2rem 0 .9rem; padding: .6rem .8rem;
+  background: var(--surface-inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab-line div { min-width: 3.2rem; }
+.tab-line i { display: block; font-style: normal; text-transform: uppercase; letter-spacing: 2px;
+  font-size: .6rem; font-weight: 600; color: var(--text-muted); margin-bottom: .1rem; }
+.tab-line b { font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.validity { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .validity { grid-template-columns: 1fr; } }
+.validity .num { display: block; font-weight: 700; font-style: italic; font-size: 1.9rem; color: var(--accent-score); }
+.validity .cap { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar container">
+    <a class="logo" href="./">STAT<span>FEED</span></a>
+    <nav class="main">
+      <a href="./#features">{{common.nav.features}}</a>
+      <a href="score">{{common.nav.score}}</a>
+      <a href="obs">{{common.nav.obs}}</a>
+      <a href="compare">{{common.nav.compare}}</a>
+      <a href="privacy">{{common.nav.privacy}}</a>
+      <a href="download">{{common.nav.download}}</a>
+      {{__lang_switcher__}}
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="container">
+      <span class="eyebrow">{{score.hero.eyebrow}}</span>
+      <h1>STATFEED <span>SCORE</span></h1>
+      <p class="lede tagline">{{score.hero.tagline}}</p>
+      <p class="lede">{{score.hero.lede}}</p>
+      <p class="muted small">{{score.related.line}}</p>
+      <div class="scorebar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.blind.eyebrow}}</span>
+      <h2>{{score.blind.title}}</h2>
+      <p class="lede">{{score.blind.lede}}</p>
+      <ul class="honest-list">
+        <li><span class="mark">&times;</span><span>{{score.blind.li1}}</span></li>
+        <li><span class="mark">&times;</span><span>{{score.blind.li2}}</span></li>
+        <li><span class="mark">&times;</span><span>{{score.blind.li3}}</span></li>
+        <li><span class="mark">&times;</span><span>{{score.blind.li4}}</span></li>
+      </ul>
+      <p class="muted small">{{score.blind.note}}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.disagree.eyebrow}}</span>
+      <h2>{{score.disagree.title}}</h2>
+      <p class="lede">{{score.disagree.lede}}</p>
+      <div class="case-card">
+        <div class="panel case-side">
+          <div class="who">{{score.disagree.crown.who}}</div>
+          <span class="verdict-chip">6.0</span>
+          <div class="tab-line" aria-label="{{score.disagree.crown.aria}}">
+            <div><i>{{score.case.label.score}}</i><b>603</b></div>
+            <div><i>{{score.case.label.goals}}</i><b>3</b></div>
+            <div><i>{{score.case.label.assists}}</i><b>0</b></div>
+            <div><i>{{score.case.label.saves}}</i><b>0</b></div>
+            <div><i>{{score.case.label.shots}}</i><b>4</b></div>
+          </div>
+          <ul>
+            <li>{{score.disagree.crown.li1}}</li>
+            <li>{{score.disagree.crown.li2}}</li>
+          </ul>
+        </div>
+        <div class="panel case-side">
+          <div class="who">{{score.disagree.pick.who}}</div>
+          <span class="verdict-chip">7.0</span>
+          <div class="tab-line" aria-label="{{score.disagree.pick.aria}}">
+            <div><i>{{score.case.label.score}}</i><b>566</b></div>
+            <div><i>{{score.case.label.goals}}</i><b>0</b></div>
+            <div><i>{{score.case.label.assists}}</i><b>1</b></div>
+            <div><i>{{score.case.label.saves}}</i><b>3</b></div>
+            <div><i>{{score.case.label.shots}}</i><b>5</b></div>
+          </div>
+          <ul>
+            <li>{{score.disagree.pick.li1}}</li>
+            <li>{{score.disagree.pick.li2}}</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1rem;">{{score.disagree.note}}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.scale.eyebrow}}</span>
+      <h2>{{score.scale.title}}</h2>
+      <p class="lede">{{score.scale.lede}}</p>
+      <div class="scale-ruler" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-tick" style="left:30%"></div>
+          <div class="scale-tick median" style="left:65%"></div>
+          <div class="scale-tick" style="left:90%"></div>
+          <div class="seg-blind"></div>
+        </div>
+        <div class="scale-labels">
+          <span style="left:30%">3.0<br>{{score.scale.cap1}}</span>
+          <span class="median" style="left:65%">6.5<br>{{score.scale.cap2}}</span>
+          <span style="left:90%">9.5+<br>{{score.scale.cap3}}</span>
+        </div>
+      </div>
+      <p class="muted small">{{score.scale.note}}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.mech.eyebrow}}</span>
+      <h2>{{score.mech.title}}</h2>
+      <div class="grid-2">
+        <div class="panel feature">
+          <h3>{{score.mech.events.title}}</h3>
+          <p>{{score.mech.events.body}}</p>
+        </div>
+        <div class="panel feature">
+          <h3>{{score.mech.context.title}}</h3>
+          <p>{{score.mech.context.body}}</p>
+        </div>
+        <div class="panel feature">
+          <h3>{{score.mech.perminute.title}}</h3>
+          <p>{{score.mech.perminute.body}}</p>
+        </div>
+        <div class="panel feature">
+          <h3>{{score.mech.never.title}}</h3>
+          <ul class="honest-list" style="margin-top:.4rem;">
+            <li><span class="mark">&times;</span><span>{{score.mech.never.li1}}</span></li>
+            <li><span class="mark">&times;</span><span>{{score.mech.never.li2}}</span></li>
+            <li><span class="mark">&times;</span><span>{{score.mech.never.li3}}</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.2rem;">{{score.mech.note}}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.validity.eyebrow}}</span>
+      <h2>{{score.validity.title}}</h2>
+      <p class="lede">{{score.validity.lede}}</p>
+      <div class="validity">
+        <div class="panel">
+          <span class="num">91.9%</span>
+          <span class="cap">{{score.validity.cap1}}</span>
+        </div>
+        <div class="panel">
+          <span class="num">87.5%</span>
+          <span class="cap">{{score.validity.cap2}}</span>
+        </div>
+        <div class="panel">
+          <span class="num">~40%</span>
+          <span class="cap">{{score.validity.cap3}}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">{{score.fine.eyebrow}}</span>
+      <h2>{{score.fine.title}}</h2>
+      <dl class="fine-print">
+        <dt>{{score.fine.dt1}}</dt>
+        <dd>{{score.fine.dd1}}</dd>
+        <dt>{{score.fine.dt2}}</dt>
+        <dd>{{score.fine.dd2}}</dd>
+        <dt>{{score.fine.dt3}}</dt>
+        <dd>{{score.fine.dd3}}</dd>
+        <dt>{{score.fine.dt4}}</dt>
+        <dd>{{score.fine.dd4}}</dd>
+      </dl>
+      <p class="muted small">{{score.fine.note}}</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <nav>
+      <a href="./">{{common.nav.home}}</a>
+      <a href="obs">{{common.nav.obs}}</a>
+      <a href="compare">{{common.nav.compare}}</a>
+      <a href="privacy">{{common.nav.privacy}}</a>
+      <a href="download">{{common.nav.download}}</a>
+      <a href="changelog">{{common.nav.changelog}}</a>
+      <a href="https://github.com/luma-kama/statfeed">{{common.nav.source}}</a>
+    </nav>
+    <p>{{common.footer.legal}}</p>
+    {{__translation_note__}}
+  </div>
+</footer>
+{{__page_script__}}
+</body>
+</html>

@@ -1,0 +1,121 @@
+/* web/src/portal/owner/owner.css
+   "Your profiles" (Settings) and the Dashboard card. EVERY selector here starts with `.owp` — nothing global
+   (backlog infra 89: portal.css leaks into the HUD; this file is imported by the portal components only).
+   Values only via tokens.css (broadcast identity): green (--accent-me) = "you": the question ("is this profile also you?") and my action;
+   amber = warnings and confirmations; red = danger. The question is green everywhere, like the HUD (portal 9, Owner 02/10).
+   Translated text NEVER gets a fixed tracking or a fixed uppercase: `--tracking-script` / `--caps-script` follow the
+   language (Arabic and Hebrew letters join; tracking would break them). A test reads this file to keep it that way. */
+.owp { --owp-pad: 12px; }
+.owp-intro { margin: 0 0 6px; font-size: 13px; }
+.owp-list { list-style: none; margin: 0; padding: 0; }
+.owp-list--scroll { max-height: 280px; overflow-y: auto; }
+.owp-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px 0; border-top: 1px solid var(--divider, var(--border));
+}
+.owp-row:first-child { border-top: none; }
+.owp-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 220px; }
+.owp-name { font-size: 17px; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.owp-meta { flex-basis: 100%; font-size: 12.5px; color: var(--text-muted); } /* 5.3:1 on the panel */
+.owp-tag {
+  font-size: 10.5px; font-weight: 700; text-transform: var(--caps-script, uppercase);
+  letter-spacing: calc(var(--tracking-script, 3px) * 0.66);
+  padding: 1px 7px; border-radius: var(--radius); color: var(--text-secondary);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent);
+}
+.owp-row--profile .owp-name { color: var(--accent-me); }
+/* the question: each candidate is its own block, so the answers read as per-person and the footer as general */
+.owp-row--asked { padding: 10px 12px; margin: 8px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-inset); }
+.owp-row--asked:first-child { border-top: 1px solid var(--border); }
+/* blocked: only the NAME is dimmed (it shared a match with a profile of yours, so it is probably someone else);
+   the reason stays fully legible — --text-secondary is 11.6:1 on the panel, the dimmed name 5.3:1 */
+.owp-row--blocked .owp-name { color: var(--text-muted); }
+.owp-row--blocked .owp-meta { color: var(--text-secondary); }
+.owp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.owp-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--divider, var(--border)); display: flex; flex-direction: column; gap: 10px; }
+.owp-off { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.owp-off .owp-hint { margin: 0; }
+
+.owp-btn {
+  font: inherit; font-size: 13px; font-weight: 700; text-transform: var(--caps-script, uppercase);
+  letter-spacing: calc(var(--tracking-script, 3px) / 3);
+  padding: 7px 14px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .owp-btn { transition: filter var(--dur-fast) var(--ease-broadcast); }
+}
+.owp-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.owp-btn:disabled { opacity: 0.5; cursor: default; }
+/* a double click must not select the title or the labels */
+.owp-btn, .owp-title, .owp-sub { user-select: none; }
+.owp-btn:focus-visible, .owp-x:focus-visible, .owp-link:focus-visible, .owp-confirm:focus-visible { outline: 2px solid var(--accent-score); outline-offset: 2px; }
+.owp-btn--primary { background: var(--accent-me); color: var(--on-accent); }
+.owp-btn--ghost { background: transparent; color: var(--text-primary); border-color: color-mix(in srgb, var(--text-primary) 25%, transparent); }
+.owp-btn--danger { background: var(--danger); color: var(--on-accent); }
+
+.owp-sub {
+  margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+  letter-spacing: var(--tracking-script, 3px); text-transform: var(--caps-script, uppercase);
+}
+.owp-block { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--divider, var(--border)); }
+.owp-block p { margin: 0 0 8px; }
+/* Settings: the same question as the Dashboard card and the HUD: same panel, same green edge, same green title COLOUR
+   (the size differs on purpose: the title keeps the 11px `.owp-sub` of the section titles, the card title is 13px).
+   12px all around, like the card, so the block never ends glued to its border. The panel already closes with its own
+   border, so the block right after it drops its divider (a line under the panel would make a double rule). */
+.owp-block--ask {
+  padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  border-inline-start: var(--edge-width) solid var(--accent-me); background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+}
+.owp-block--ask .owp-sub { color: var(--accent-me); }
+.owp-block--ask + .owp-block { border-top: none; padding-top: 0; }
+.owp-hint { font-size: 12.5px; color: var(--text-muted); }
+.owp-state { margin: 10px 0 0; }
+.owp-empty { margin-top: 8px; padding: var(--owp-pad) 14px; background: var(--surface-inset); border-radius: var(--radius); }
+.owp-empty p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+
+/* the two confirmations: inline, right under the row they are about */
+.owp-confirm {
+  flex-basis: 100%; padding: var(--owp-pad) 14px; border-radius: var(--radius); background: var(--surface-inset);
+  border-inline-start: var(--edge-width) solid var(--accent-score);
+}
+.owp-confirm--danger { border-inline-start-color: var(--danger); }
+.owp-confirm p { margin: 6px 0 8px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.owp-confirm p.owp-warn { color: var(--accent-score); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .owp-confirm, .owp-card, .owp-strip { animation: owp-in var(--dur-base) var(--ease-broadcast) both; }
+}
+@keyframes owp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.owp-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; padding: 10px 14px;
+  border-radius: var(--radius); background: linear-gradient(180deg, var(--me-surface-0), var(--me-surface-1));
+  border: 1px solid var(--border); border-inline-start: var(--edge-width) solid var(--accent-me); font-size: 14px;
+}
+.owp-strip > span { flex: 1 1 200px; }
+.owp-x { background: none; border: none; color: var(--text-muted); font-size: 22px; line-height: 1; cursor: pointer; min-width: 32px; min-height: 32px; padding: 0; }
+.owp-error { margin-top: 10px; color: var(--negative); font-size: 13.5px; }
+
+/* Dashboard card: green edge = the question about you, same as the HUD (.owner-ask). The list of the question NEVER scrolls inside: "Nenhum destes"
+   dismisses every player in it, so the user must have passed by all of them (the page scrolls, the list does not). */
+.owp-dash { margin-bottom: 16px; }
+.owp-card {
+  padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  border-inline-start: var(--edge-width) solid var(--accent-me);
+}
+.owp-title {
+  margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--accent-me);
+  letter-spacing: var(--tracking-script, 3px); text-transform: var(--caps-script, uppercase);
+}
+.owp-orphans {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 14px; font-size: 14px;
+  border-radius: var(--radius); background: var(--surface-inset); color: var(--text-secondary);
+  border-inline-start: var(--edge-width) solid var(--neutral);
+}
+.owp-config .owp-orphans { margin: 0 0 8px; }
+.owp-link {
+  color: var(--accent-score); font-weight: 700; text-decoration: none; font-size: 12.5px;
+  text-transform: var(--caps-script, uppercase); letter-spacing: calc(var(--tracking-script, 3px) / 3);
+}
+.owp-link:hover { text-decoration: underline; }

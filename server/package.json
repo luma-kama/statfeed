@@ -1,0 +1,41 @@
+{
+  "name": "@statfeed/server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "sim": "tsx src/simulator.ts",
+    "fixtures:live": "tsx fixtures/generate-sample-live.ts",
+    "backfill": "tsx src/backfill.ts",
+    "backfill:touches": "tsx src/backfill-touches.ts",
+    "backfill:events": "tsx src/backfill-events.ts",
+    "backfill:kickoffs": "tsx src/backfill-kickoffs.ts",
+    "raw:compress": "tsx src/raw-compress-cli.ts",
+    "fixture:clean": "tsx src/fixture-clean-cli.ts",
+    "sfs:calibrate": "tsx src/sfs-calibrate.ts",
+    "sfs:live-steps": "tsx src/sfs-live-steps.ts",
+    "sfs:evidence": "tsx src/sfs-evidence.ts",
+    "backfill:sfs-version": "tsx src/backfill-sfs-version.ts",
+    "backfill:sfs-nota": "tsx src/backfill-sfs-nota.ts",
+    "backfill:game-seconds": "tsx src/backfill-game-seconds.ts",
+    "setup": "tsx src/setup.ts",
+    "doctor": "tsx src/doctor.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@fastify/static": "10.1.10",
+    "@fastify/websocket": "11.3.4",
+    "better-sqlite3": "12.11.1",
+    "fastify": "5.12.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "24.19.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}

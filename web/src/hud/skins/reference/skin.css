@@ -1,0 +1,7 @@
+/* web/src/hud/skins/reference/skin.css
+   The `reference` skin IS the base look: the :root tokens in skins/tokens.css
+   already deliver the current appearance, and the core needs no override. This
+   file exists to fulfill the skin-package contract (manifest + skin.css) and as
+   a debug baseline. Don't style here — touch the tokens or create a new skin.
+   Ornament slots (data-slot="bg|idle-emblem") stay empty in reference; a skin
+   fills them via background/pseudo-element. */

@@ -1,0 +1,8 @@
+/* server/fixtures/skins/example-external/skin.css
+   Optional (S4). Styles only through the core's hooks, only with var(--token) — the
+   same rule as any house skin.css (SKINS.md, "Forbidden" section): no magic value
+   here, this only proves that the 2-file package (tokens.css + skin.css) loads both
+   in the right order. */
+[data-theme='example-external'] .logo {
+  text-shadow: 0 0 12px var(--accent-score);
+}

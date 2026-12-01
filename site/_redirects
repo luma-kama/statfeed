@@ -1,0 +1,14 @@
+# Statfeed — Cloudflare Pages redirects/rewrites.
+# The HUD (web/dist, copied to site/app/ during the build by site/build.mjs) is a
+# single-route SPA — App.tsx picks the screen from window.location.pathname (resolveRoute,
+# web/src/App.tsx). Without this rewrite, /app/hud and /app/hud/editor 404 on Pages, since only
+# site/app/index.html exists as a physical file.
+# 200 = rewrite (serves the content without changing the URL visible in the address bar), not a
+# redirect — the pathname App.tsx reads stays /app/hud.
+# WARNING (measured on 08/30 with `wrangler pages dev`): the form `/app/* /app/index.html 200` is
+# DISCARDED by Pages as an "infinite loop" — it normalizes `/app/index.html` to `/app/`, which
+# matches `/app/*` again — and the result is "Parsed 0 valid redirect rules": /app/hud would fall
+# back to the site's ROOT SPA fallback (the home page inside the live-preview iframe). That's why
+# the sources below are the routes App.tsx knows about, and the destination is `/app/` (matches no source).
+/app/hud    /app/  200
+/app/hud/*  /app/  200

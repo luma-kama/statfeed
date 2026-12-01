@@ -1,0 +1,2278 @@
+{
+ "capturedFrom": "a test server playing the simulator fixtures sample-live-warmup, sample-live-4v4, sample-live and sample-live-3v3",
+ "counts": {
+  "status": 12,
+  "sfs-ledger": 140,
+  "phase": 32,
+  "live": 615,
+  "session-ended": 4,
+  "feed": 132,
+  "goal": 18,
+  "match-ended": 3,
+  "reencontro": 8
+ },
+ "frames": {
+  "status": [
+   {
+    "type": "status",
+    "phase": "menu"
+   },
+   {
+    "type": "status",
+    "phase": "menu"
+   },
+   {
+    "type": "status",
+    "phase": "menu"
+   }
+  ],
+  "sfs-ledger": [
+   {
+    "type": "sfs-ledger",
+    "matchId": 1,
+    "players": []
+   },
+   {
+    "type": "sfs-ledger",
+    "matchId": 3,
+    "players": [
+     {
+      "primaryId": "Steam|10000000000000000|0",
+      "name": "Zephyra",
+      "team": 0,
+      "nota": 6.6,
+      "linhas": [
+       {
+        "id": 65,
+        "gameTime": 146,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 62,
+        "gameTime": 180,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 57,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Goal",
+        "peso": 1.4,
+        "nota": 6.6
+       },
+       {
+        "id": 56,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 54,
+        "gameTime": 212,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.6
+       },
+       {
+        "id": 53,
+        "gameTime": 221,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 52,
+        "gameTime": 224,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 51,
+        "gameTime": 242,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.5
+       },
+       {
+        "id": 49,
+        "gameTime": 261,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Epic|10000000000000001|0",
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "nota": 6.6,
+      "linhas": [
+       {
+        "id": 63,
+        "gameTime": 166,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 59,
+        "gameTime": 187,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 58,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Assist",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 50,
+        "gameTime": 244,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       },
+       {
+        "id": 45,
+        "gameTime": 293,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Steam|10000000000000010|0",
+      "name": "Mochi",
+      "team": 1,
+      "nota": 6.6,
+      "linhas": [
+       {
+        "id": 64,
+        "gameTime": 152,
+        "overtime": false,
+        "type": "Save",
+        "peso": 0.9,
+        "nota": 6.6
+       },
+       {
+        "id": 61,
+        "gameTime": 182,
+        "overtime": false,
+        "type": "Save",
+        "peso": 0.9,
+        "nota": 6.6
+       },
+       {
+        "id": 60,
+        "gameTime": 185,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 48,
+        "gameTime": 263,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       },
+       {
+        "id": 47,
+        "gameTime": 272,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Epic|10000000000000011|0",
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "nota": 6.6,
+      "linhas": [
+       {
+        "id": 55,
+        "gameTime": 205,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 46,
+        "gameTime": 282,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "sfs-ledger",
+    "matchId": 4,
+    "players": [
+     {
+      "primaryId": "Steam|10000000000000000|0",
+      "name": "Zephyra",
+      "team": 0,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 130,
+        "gameTime": 18,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 128,
+        "gameTime": 32,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.625,
+        "nota": 6.7
+       },
+       {
+        "id": 125,
+        "gameTime": 53,
+        "overtime": false,
+        "type": "Assist",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 122,
+        "gameTime": 58,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 121,
+        "gameTime": 62,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.54,
+        "nota": 6.7
+       },
+       {
+        "id": 120,
+        "gameTime": 69,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 118,
+        "gameTime": 92,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.54,
+        "nota": 6.7
+       },
+       {
+        "id": 117,
+        "gameTime": 99,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 110,
+        "gameTime": 139,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 106,
+        "gameTime": 180,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 104,
+        "gameTime": 185,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 101,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Goal",
+        "peso": 1.4,
+        "nota": 6.6
+       },
+       {
+        "id": 100,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 98,
+        "gameTime": 212,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.6
+       },
+       {
+        "id": 97,
+        "gameTime": 221,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 95,
+        "gameTime": 242,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.5
+       },
+       {
+        "id": 93,
+        "gameTime": 261,
+        "overtime": false,
+        "type": "Demolish",
+        "peso": 1,
+        "nota": 6.5
+       },
+       {
+        "id": 91,
+        "gameTime": 272,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Epic|10000000000000001|0",
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 127,
+        "gameTime": 46,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 124,
+        "gameTime": 53,
+        "overtime": false,
+        "type": "Goal",
+        "peso": 1.75,
+        "nota": 6.7
+       },
+       {
+        "id": 123,
+        "gameTime": 53,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 119,
+        "gameTime": 88,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 102,
+        "gameTime": 194,
+        "overtime": false,
+        "type": "Assist",
+        "peso": 1.75,
+        "nota": 6.6
+       },
+       {
+        "id": 99,
+        "gameTime": 205,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       }
+      ]
+     },
+     {
+      "primaryId": "PS4|10000000000000002|0",
+      "name": "Lumo",
+      "team": 0,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 116,
+        "gameTime": 108,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 96,
+        "gameTime": 224,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Steam|10000000000000010|0",
+      "name": "Mochi",
+      "team": 1,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 132,
+        "gameTime": 2,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.575,
+        "nota": 6.7
+       },
+       {
+        "id": 131,
+        "gameTime": 11,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 115,
+        "gameTime": 116,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 114,
+        "gameTime": 122,
+        "overtime": false,
+        "type": "Save",
+        "peso": 1.4,
+        "nota": 6.6
+       },
+       {
+        "id": 113,
+        "gameTime": 124,
+        "overtime": false,
+        "type": "Goal",
+        "peso": 1.3,
+        "nota": 6.6
+       },
+       {
+        "id": 112,
+        "gameTime": 124,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 111,
+        "gameTime": 127,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 108,
+        "gameTime": 152,
+        "overtime": false,
+        "type": "Save",
+        "peso": 0.9,
+        "nota": 6.6
+       },
+       {
+        "id": 105,
+        "gameTime": 182,
+        "overtime": false,
+        "type": "Save",
+        "peso": 0.9,
+        "nota": 6.6
+       },
+       {
+        "id": 94,
+        "gameTime": 244,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "Epic|10000000000000011|0",
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 129,
+        "gameTime": 30,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 109,
+        "gameTime": 146,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 92,
+        "gameTime": 263,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     },
+     {
+      "primaryId": "PS4|10000000000000012|0",
+      "name": "Tangerine",
+      "team": 1,
+      "nota": 6.7,
+      "linhas": [
+       {
+        "id": 126,
+        "gameTime": 49,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.7
+       },
+       {
+        "id": 107,
+        "gameTime": 166,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 103,
+        "gameTime": 187,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.6
+       },
+       {
+        "id": 90,
+        "gameTime": 282,
+        "overtime": false,
+        "type": "Shot",
+        "peso": 1,
+        "nota": 6.5
+       },
+       {
+        "id": 89,
+        "gameTime": 293,
+        "overtime": false,
+        "type": "KickoffWon",
+        "peso": 1,
+        "nota": 6.5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "phase": [
+   {
+    "type": "phase",
+    "phase": "intro",
+    "session": {
+     "wins": 0,
+     "losses": 0,
+     "streak": 0,
+     "form": [],
+     "goalDiff": 0,
+     "mvps": 0,
+     "avgRating": 0,
+     "since": "2026-10-05T07:17:48.279Z"
+    }
+   },
+   {
+    "type": "phase",
+    "phase": "goal_replay",
+    "session": {
+     "wins": 1,
+     "losses": 0,
+     "streak": 1,
+     "form": [
+      "V"
+     ],
+     "goalDiff": 1,
+     "mvps": 0,
+     "avgRating": 7.4,
+     "since": "2026-10-05T07:17:48.279Z"
+    }
+   },
+   {
+    "type": "phase",
+    "phase": "idle",
+    "session": {
+     "wins": 3,
+     "losses": 0,
+     "streak": 3,
+     "form": [
+      "V",
+      "V",
+      "V"
+     ],
+     "goalDiff": 3,
+     "mvps": 0,
+     "avgRating": 8,
+     "since": "2026-10-05T07:17:48.279Z"
+    }
+   }
+  ],
+  "live": [
+   {
+    "type": "live",
+    "phase": "intro",
+    "myRating": null,
+    "pressure": null,
+    "possession": [
+     0.5,
+     0.5
+    ],
+    "ballSpeed": 0,
+    "score": [
+     0,
+     0
+    ],
+    "clock": 300,
+    "overtime": false,
+    "teams": [
+     {
+      "num": 0,
+      "name": "Blue",
+      "colorPrimary": "1873FF",
+      "colorSecondary": "0B2E6B"
+     },
+     {
+      "num": 1,
+      "name": "Orange",
+      "colorPrimary": "E8730C",
+      "colorSecondary": "6B3305"
+     }
+    ],
+    "arena": "Stadium_P",
+    "session": {
+     "wins": 0,
+     "losses": 0,
+     "streak": 0,
+     "form": [],
+     "goalDiff": 0,
+     "mvps": 0,
+     "avgRating": 0,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "lastGoal": null,
+    "matchGoals": [],
+    "players": [
+     {
+      "primaryId": "Steam|10000000000000000|0",
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 6.5,
+      "score": 0,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 0,
+      "demos": 0,
+      "touches": 0,
+      "carTouches": 0,
+      "boost": 33,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 0,
+      "eventCounts": {}
+     }
+    ]
+   },
+   {
+    "type": "live",
+    "phase": "live",
+    "myRating": 6.6,
+    "pressure": 0.005649940226412486,
+    "possession": [
+     0.5588235294117647,
+     0.4411764705882353
+    ],
+    "ballSpeed": 60,
+    "score": [
+     1,
+     0
+    ],
+    "clock": 194,
+    "overtime": false,
+    "teams": [
+     {
+      "num": 0,
+      "name": "Blue",
+      "colorPrimary": "1873FF",
+      "colorSecondary": "0B2E6B"
+     },
+     {
+      "num": 1,
+      "name": "Orange",
+      "colorPrimary": "E8730C",
+      "colorSecondary": "6B3305"
+     }
+    ],
+    "arena": "Stadium_P",
+    "session": {
+     "wins": 0,
+     "losses": 0,
+     "streak": 0,
+     "form": [],
+     "goalDiff": 0,
+     "mvps": 0,
+     "avgRating": 0,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "lastGoal": {
+     "playerName": "Zephyra",
+     "team": 0,
+     "speedKmh": 112,
+     "shotFrom": {
+      "x": 940,
+      "y": 2500,
+      "z": 93,
+      "team": 0
+     },
+     "via": [
+      {
+       "x": -1005,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": 50,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      {
+       "x": 1105,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -840,
+       "y": 2500,
+       "z": 93,
+       "team": 1
+      }
+     ],
+     "impact": null,
+     "speedRecord": false,
+     "distRecord": false,
+     "wallClock": 1791184677330
+    },
+    "matchGoals": [
+     {
+      "playerName": "Zephyra",
+      "team": 0,
+      "speedKmh": 112,
+      "shotFrom": {
+       "x": 940,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [
+       {
+        "x": -1005,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": 50,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 1105,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -840,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       }
+      ],
+      "impact": null,
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184677330
+     }
+    ],
+    "players": [
+     {
+      "primaryId": "Steam|10000000000000000|0",
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 6.6,
+      "score": 110,
+      "goals": 1,
+      "assists": 0,
+      "saves": 0,
+      "shots": 1,
+      "demos": 2,
+      "touches": 1,
+      "carTouches": 1,
+      "boost": 2,
+      "bBoosting": true,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 913,
+      "eventCounts": {
+       "Demolish": 2,
+       "Shot": 1,
+       "Goal": 1
+      }
+     },
+     {
+      "primaryId": "Epic|10000000000000001|0",
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "rating": 6.6,
+      "score": 60,
+      "goals": 0,
+      "assists": 1,
+      "saves": 0,
+      "shots": 1,
+      "demos": 0,
+      "touches": 1,
+      "carTouches": 1,
+      "boost": 18,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1140,
+      "eventCounts": {
+       "Shot": 1,
+       "Assist": 1
+      }
+     },
+     {
+      "primaryId": "PS4|10000000000000002|0",
+      "name": "Lumo",
+      "team": 0,
+      "rating": 6.4,
+      "score": 0,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 0,
+      "demos": 0,
+      "touches": 2,
+      "carTouches": 2,
+      "boost": 34,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1311,
+      "eventCounts": {}
+     },
+     {
+      "primaryId": "XboxOne|10000000000000003|0",
+      "name": "Quokka",
+      "team": 0,
+      "rating": 6.6,
+      "score": 10,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 1,
+      "demos": 0,
+      "touches": 1,
+      "carTouches": 1,
+      "boost": 50,
+      "bBoosting": true,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1426,
+      "eventCounts": {
+       "Shot": 1
+      }
+     },
+     {
+      "primaryId": "Steam|10000000000000010|0",
+      "name": "Mochi",
+      "team": 1,
+      "rating": 6.6,
+      "score": 160,
+      "goals": 0,
+      "assists": 0,
+      "saves": 3,
+      "shots": 1,
+      "demos": 0,
+      "touches": 2,
+      "carTouches": 2,
+      "boost": 66,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1485,
+      "eventCounts": {
+       "Save": 3,
+       "Shot": 1
+      }
+     },
+     {
+      "primaryId": "Epic|10000000000000011|0",
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "rating": 6.5,
+      "score": 0,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 0,
+      "demos": 0,
+      "touches": 2,
+      "carTouches": 2,
+      "boost": 82,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1488,
+      "eventCounts": {
+       "KickoffWon": 1
+      }
+     },
+     {
+      "primaryId": "PS4|10000000000000012|0",
+      "name": "Tangerine",
+      "team": 1,
+      "rating": 6.6,
+      "score": 10,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 1,
+      "demos": 0,
+      "touches": 1,
+      "carTouches": 1,
+      "boost": 98,
+      "bBoosting": true,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1435,
+      "eventCounts": {
+       "Shot": 1
+      }
+     },
+     {
+      "primaryId": "XboxOne|10000000000000013|0",
+      "name": "Pixel Bolt",
+      "team": 1,
+      "rating": 6.6,
+      "score": 10,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 1,
+      "demos": 0,
+      "touches": 2,
+      "carTouches": 2,
+      "boost": 13,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 1360,
+      "eventCounts": {
+       "Shot": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "live",
+    "phase": "live",
+    "myRating": 6.7,
+    "pressure": 0.005899610091122694,
+    "possession": [
+     0.5224719101123596,
+     0.47752808988764045
+    ],
+    "ballSpeed": 40,
+    "score": [
+     2,
+     1
+    ],
+    "clock": 0,
+    "overtime": false,
+    "teams": [
+     {
+      "num": 0,
+      "name": "Blue",
+      "colorPrimary": "1873FF",
+      "colorSecondary": "0B2E6B"
+     },
+     {
+      "num": 1,
+      "name": "Orange",
+      "colorPrimary": "E8730C",
+      "colorSecondary": "6B3305"
+     }
+    ],
+    "arena": "Stadium_P",
+    "session": {
+     "wins": 2,
+     "losses": 0,
+     "streak": 2,
+     "form": [
+      "V",
+      "V"
+     ],
+     "goalDiff": 2,
+     "mvps": 0,
+     "avgRating": 7.8,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "lastGoal": {
+     "playerName": "Sir Reginald Fluffington III",
+     "team": 0,
+     "speedKmh": 134,
+     "shotFrom": {
+      "x": -1235,
+      "y": -2500,
+      "z": 93,
+      "team": 0
+     },
+     "via": [
+      {
+       "x": -180,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      {
+       "x": 875,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -1070,
+       "y": 2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -15,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": 1040,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      }
+     ],
+     "impact": {
+      "x": 150,
+      "y": 5120,
+      "z": 310
+     },
+     "speedRecord": false,
+     "distRecord": false,
+     "wallClock": 1791184718106
+    },
+    "matchGoals": [
+     {
+      "playerName": "Zephyra",
+      "team": 0,
+      "speedKmh": 112,
+      "shotFrom": {
+       "x": -840,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [],
+      "impact": {
+       "x": 300,
+       "y": 5120,
+       "z": 240
+      },
+      "speedRecord": false,
+      "distRecord": true,
+      "wallClock": 1791184712306
+     },
+     {
+      "playerName": "Mochi",
+      "team": 1,
+      "speedKmh": 87,
+      "shotFrom": {
+       "x": -675,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      "via": [
+       {
+        "x": 380,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 1435,
+        "y": -2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": -510,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 545,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -1400,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       }
+      ],
+      "impact": {
+       "x": -400,
+       "y": -5120,
+       "z": 120
+      },
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184715226
+     },
+     {
+      "playerName": "Sir Reginald Fluffington III",
+      "team": 0,
+      "speedKmh": 134,
+      "shotFrom": {
+       "x": -1235,
+       "y": -2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [
+       {
+        "x": -180,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 875,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -1070,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -15,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": 1040,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       }
+      ],
+      "impact": {
+       "x": 150,
+       "y": 5120,
+       "z": 310
+      },
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184718106
+     }
+    ],
+    "players": [
+     {
+      "primaryId": "Steam|10000000000000000|0",
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 6.7,
+      "score": 480,
+      "goals": 1,
+      "assists": 1,
+      "saves": 6,
+      "shots": 3,
+      "demos": 7,
+      "touches": 5,
+      "carTouches": 5,
+      "boost": 63,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 2490,
+      "eventCounts": {
+       "Save": 6,
+       "Demolish": 7,
+       "Shot": 3,
+       "Goal": 1,
+       "Assist": 1
+      }
+     },
+     {
+      "primaryId": "Epic|10000000000000001|0",
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "rating": 6.7,
+      "score": 180,
+      "goals": 1,
+      "assists": 1,
+      "saves": 0,
+      "shots": 3,
+      "demos": 0,
+      "touches": 5,
+      "carTouches": 5,
+      "boost": 41,
+      "bBoosting": true,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 3192,
+      "eventCounts": {
+       "Shot": 3,
+       "Assist": 1,
+       "Goal": 1,
+       "KickoffWon": 1
+      }
+     },
+     {
+      "primaryId": "PS4|10000000000000002|0",
+      "name": "Lumo",
+      "team": 0,
+      "rating": 6.7,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "demos": 0,
+      "touches": 6,
+      "carTouches": 6,
+      "boost": 19,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 3726,
+      "eventCounts": {
+       "Shot": 2
+      }
+     },
+     {
+      "primaryId": "Steam|10000000000000010|0",
+      "name": "Mochi",
+      "team": 1,
+      "rating": 6.7,
+      "score": 340,
+      "goals": 1,
+      "assists": 0,
+      "saves": 4,
+      "shots": 4,
+      "demos": 0,
+      "touches": 6,
+      "carTouches": 6,
+      "boost": 98,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 4030,
+      "eventCounts": {
+       "Shot": 4,
+       "Save": 4,
+       "Goal": 1,
+       "KickoffWon": 1
+      }
+     },
+     {
+      "primaryId": "Epic|10000000000000011|0",
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "rating": 6.7,
+      "score": 30,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 3,
+      "demos": 0,
+      "touches": 6,
+      "carTouches": 6,
+      "boost": 76,
+      "bBoosting": true,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 4235,
+      "eventCounts": {
+       "Shot": 3
+      }
+     },
+     {
+      "primaryId": "PS4|10000000000000012|0",
+      "name": "Tangerine",
+      "team": 1,
+      "rating": 6.7,
+      "score": 30,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 3,
+      "demos": 0,
+      "touches": 6,
+      "carTouches": 6,
+      "boost": 54,
+      "bBoosting": false,
+      "bDemolished": false,
+      "attacker": null,
+      "boostSpent": 4272,
+      "eventCounts": {
+       "KickoffWon": 2,
+       "Shot": 3
+      }
+     }
+    ]
+   }
+  ],
+  "session-ended": [
+   {
+    "type": "session-ended"
+   },
+   {
+    "type": "session-ended"
+   },
+   {
+    "type": "session-ended"
+   }
+  ],
+  "feed": [
+   {
+    "type": "feed",
+    "eventType": "KickoffWon",
+    "playerName": "Dame Rosalind Featherstonehaugh",
+    "team": 1,
+    "gameTime": 293,
+    "overtime": false,
+    "wallClock": 1791184674170
+   },
+   {
+    "type": "feed",
+    "eventType": "Shot",
+    "playerName": "Quokka",
+    "team": 0,
+    "gameTime": 282,
+    "overtime": false,
+    "wallClock": 1791184674489
+   },
+   {
+    "type": "feed",
+    "eventType": "Save",
+    "playerName": "Mochi",
+    "team": 1,
+    "gameTime": 272,
+    "overtime": false,
+    "wallClock": 1791184674809
+   },
+   {
+    "type": "feed",
+    "eventType": "Demolish",
+    "playerName": "Zephyra",
+    "team": 0,
+    "gameTime": 261,
+    "overtime": false,
+    "wallClock": 1791184675170
+   },
+   {
+    "type": "feed",
+    "eventType": "Goal",
+    "playerName": "Zephyra",
+    "team": 0,
+    "gameTime": 194,
+    "overtime": false,
+    "wallClock": 1791184677330,
+    "goalSpeed": 112,
+    "lastTouchTeam": 0,
+    "lastTouchId": 1,
+    "leverage": 1.4,
+    "diffAntes": 0,
+    "esteveAtras": false
+   },
+   {
+    "type": "feed",
+    "eventType": "Assist",
+    "playerName": "Sir Reginald Fluffington III",
+    "team": 0,
+    "gameTime": 194,
+    "overtime": false,
+    "wallClock": 1791184677409
+   }
+  ],
+  "goal": [
+   {
+    "type": "goal",
+    "goal": {
+     "playerName": "Zephyra",
+     "team": 0,
+     "speedKmh": 112,
+     "shotFrom": {
+      "x": 940,
+      "y": 2500,
+      "z": 93,
+      "team": 0
+     },
+     "via": [
+      {
+       "x": -1005,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": 50,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      {
+       "x": 1105,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -840,
+       "y": 2500,
+       "z": 93,
+       "team": 1
+      }
+     ],
+     "impact": null,
+     "speedRecord": false,
+     "distRecord": false,
+     "wallClock": 1791184677330
+    },
+    "history": [
+     {
+      "playerName": "Zephyra",
+      "team": 0,
+      "speedKmh": 112,
+      "shotFrom": {
+       "x": 940,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [
+       {
+        "x": -1005,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": 50,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 1105,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -840,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       }
+      ],
+      "impact": null,
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184677330
+     }
+    ]
+   },
+   {
+    "type": "goal",
+    "goal": {
+     "playerName": "Mochi",
+     "team": 1,
+     "speedKmh": 87,
+     "shotFrom": {
+      "x": -510,
+      "y": 2500,
+      "z": 93,
+      "team": 1
+     },
+     "via": [
+      {
+       "x": 545,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -1400,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      }
+     ],
+     "impact": {
+      "x": -400,
+      "y": -5120,
+      "z": 120
+     },
+     "speedRecord": false,
+     "distRecord": false,
+     "wallClock": 1791184697741
+    },
+    "history": [
+     {
+      "playerName": "Zephyra",
+      "team": 0,
+      "speedKmh": 112,
+      "shotFrom": {
+       "x": -840,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [],
+      "impact": {
+       "x": 300,
+       "y": 5120,
+       "z": 240
+      },
+      "speedRecord": false,
+      "distRecord": true,
+      "wallClock": 1791184694821
+     },
+     {
+      "playerName": "Mochi",
+      "team": 1,
+      "speedKmh": 87,
+      "shotFrom": {
+       "x": -510,
+       "y": 2500,
+       "z": 93,
+       "team": 1
+      },
+      "via": [
+       {
+        "x": 545,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -1400,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       }
+      ],
+      "impact": {
+       "x": -400,
+       "y": -5120,
+       "z": 120
+      },
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184697741
+     }
+    ]
+   },
+   {
+    "type": "goal",
+    "goal": {
+     "playerName": "Sir Reginald Fluffington III",
+     "team": 0,
+     "speedKmh": 134,
+     "shotFrom": {
+      "x": -1235,
+      "y": -2500,
+      "z": 93,
+      "team": 0
+     },
+     "via": [
+      {
+       "x": -180,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      {
+       "x": 875,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -1070,
+       "y": 2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": -15,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      {
+       "x": 1040,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      }
+     ],
+     "impact": {
+      "x": 150,
+      "y": 5120,
+      "z": 310
+     },
+     "speedRecord": false,
+     "distRecord": false,
+     "wallClock": 1791184718106
+    },
+    "history": [
+     {
+      "playerName": "Zephyra",
+      "team": 0,
+      "speedKmh": 112,
+      "shotFrom": {
+       "x": -840,
+       "y": 2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [],
+      "impact": {
+       "x": 300,
+       "y": 5120,
+       "z": 240
+      },
+      "speedRecord": false,
+      "distRecord": true,
+      "wallClock": 1791184712306
+     },
+     {
+      "playerName": "Mochi",
+      "team": 1,
+      "speedKmh": 87,
+      "shotFrom": {
+       "x": -675,
+       "y": -2500,
+       "z": 93,
+       "team": 1
+      },
+      "via": [
+       {
+        "x": 380,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 1435,
+        "y": -2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": -510,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 545,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -1400,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       }
+      ],
+      "impact": {
+       "x": -400,
+       "y": -5120,
+       "z": 120
+      },
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184715226
+     },
+     {
+      "playerName": "Sir Reginald Fluffington III",
+      "team": 0,
+      "speedKmh": 134,
+      "shotFrom": {
+       "x": -1235,
+       "y": -2500,
+       "z": 93,
+       "team": 0
+      },
+      "via": [
+       {
+        "x": -180,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       },
+       {
+        "x": 875,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -1070,
+        "y": 2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": -15,
+        "y": -2500,
+        "z": 93,
+        "team": 1
+       },
+       {
+        "x": 1040,
+        "y": 2500,
+        "z": 93,
+        "team": 0
+       }
+      ],
+      "impact": {
+       "x": 150,
+       "y": 5120,
+       "z": 310
+      },
+      "speedRecord": false,
+      "distRecord": false,
+      "wallClock": 1791184718106
+     }
+    ]
+   }
+  ],
+  "match-ended": [
+   {
+    "type": "match-ended",
+    "result": "win",
+    "team0": 2,
+    "team1": 1,
+    "scores": [
+     {
+      "name": "Mochi",
+      "team": 1,
+      "rating": 7.5,
+      "score": 430,
+      "goals": 1,
+      "assists": 0,
+      "saves": 6,
+      "shots": 3,
+      "touches": 4,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 7.4,
+      "score": 370,
+      "goals": 1,
+      "assists": 1,
+      "saves": 4,
+      "shots": 2,
+      "touches": 4,
+      "isMe": true,
+      "demos": 7,
+      "mvp": false
+     },
+     {
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "rating": 6,
+      "score": 180,
+      "goals": 1,
+      "assists": 1,
+      "saves": 0,
+      "shots": 3,
+      "touches": 4,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Lumo",
+      "team": 0,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 5,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Quokka",
+      "team": 0,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 4,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 5,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Tangerine",
+      "team": 1,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 4,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Pixel Bolt",
+      "team": 1,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 4,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     }
+    ],
+    "session": {
+     "wins": 1,
+     "losses": 0,
+     "streak": 1,
+     "form": [
+      "V"
+     ],
+     "goalDiff": 1,
+     "mvps": 0,
+     "avgRating": 7.4,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "careerMvps": 0,
+    "tempo": {
+     "wallSeconds": 12,
+     "pausedSeconds": 1,
+     "otSeconds": null,
+     "possession": [
+      0.5224719101123596,
+      0.47752808988764045
+     ]
+    }
+   },
+   {
+    "type": "match-ended",
+    "result": "win",
+    "team0": 2,
+    "team1": 1,
+    "scores": [
+     {
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 8.2,
+      "score": 440,
+      "goals": 1,
+      "assists": 1,
+      "saves": 5,
+      "shots": 4,
+      "touches": 8,
+      "isMe": true,
+      "demos": 7,
+      "mvp": false
+     },
+     {
+      "name": "Mochi",
+      "team": 1,
+      "rating": 7,
+      "score": 400,
+      "goals": 1,
+      "assists": 0,
+      "saves": 5,
+      "shots": 5,
+      "touches": 9,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "rating": 6.2,
+      "score": 200,
+      "goals": 1,
+      "assists": 1,
+      "saves": 0,
+      "shots": 5,
+      "touches": 9,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "rating": 4.2,
+      "score": 40,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 4,
+      "touches": 8,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     }
+    ],
+    "session": {
+     "wins": 2,
+     "losses": 0,
+     "streak": 2,
+     "form": [
+      "V",
+      "V"
+     ],
+     "goalDiff": 2,
+     "mvps": 0,
+     "avgRating": 7.8,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "careerMvps": 0,
+    "tempo": {
+     "wallSeconds": 12,
+     "pausedSeconds": 1,
+     "otSeconds": null,
+     "possession": [
+      0.5224719101123596,
+      0.47752808988764045
+     ]
+    }
+   },
+   {
+    "type": "match-ended",
+    "result": "win",
+    "team0": 2,
+    "team1": 1,
+    "scores": [
+     {
+      "name": "Zephyra",
+      "team": 0,
+      "rating": 8.3,
+      "score": 480,
+      "goals": 1,
+      "assists": 1,
+      "saves": 6,
+      "shots": 3,
+      "touches": 5,
+      "isMe": true,
+      "demos": 7,
+      "mvp": false
+     },
+     {
+      "name": "Mochi",
+      "team": 1,
+      "rating": 6.7,
+      "score": 340,
+      "goals": 1,
+      "assists": 0,
+      "saves": 4,
+      "shots": 4,
+      "touches": 6,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Sir Reginald Fluffington III",
+      "team": 0,
+      "rating": 6,
+      "score": 180,
+      "goals": 1,
+      "assists": 1,
+      "saves": 0,
+      "shots": 3,
+      "touches": 5,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Dame Rosalind Featherstonehaugh",
+      "team": 1,
+      "rating": 3.9,
+      "score": 30,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 3,
+      "touches": 6,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Tangerine",
+      "team": 1,
+      "rating": 3.9,
+      "score": 30,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 3,
+      "touches": 6,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     },
+     {
+      "name": "Lumo",
+      "team": 0,
+      "rating": 3.6,
+      "score": 20,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2,
+      "touches": 6,
+      "isMe": false,
+      "demos": 0,
+      "mvp": false
+     }
+    ],
+    "session": {
+     "wins": 3,
+     "losses": 0,
+     "streak": 3,
+     "form": [
+      "V",
+      "V",
+      "V"
+     ],
+     "goalDiff": 3,
+     "mvps": 0,
+     "avgRating": 8,
+     "since": "2026-10-05T07:17:48.279Z"
+    },
+    "careerMvps": 0,
+    "tempo": {
+     "wallSeconds": 12,
+     "pausedSeconds": 1,
+     "otSeconds": null,
+     "possession": [
+      0.5224719101123596,
+      0.47752808988764045
+     ]
+    }
+   }
+  ],
+  "reencontro": [
+   {
+    "type": "reencontro",
+    "primaryId": "Epic|10000000000000001|0",
+    "name": "Sir Reginald Fluffington III",
+    "encounters": 1,
+    "history": [
+     {
+      "matchGuid": "SIM-LIVE-4V4",
+      "startedAt": "2026-10-05T07:17:53.489Z",
+      "team0": 2,
+      "team1": 1,
+      "result": "win",
+      "wasAlly": true,
+      "goals": 1,
+      "assists": 1,
+      "saves": 0,
+      "shots": 3
+     }
+    ]
+   },
+   {
+    "type": "reencontro",
+    "primaryId": "PS4|10000000000000002|0",
+    "name": "Lumo",
+    "encounters": 1,
+    "history": [
+     {
+      "matchGuid": "SIM-LIVE-4V4",
+      "startedAt": "2026-10-05T07:17:53.489Z",
+      "team0": 2,
+      "team1": 1,
+      "result": "win",
+      "wasAlly": true,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2
+     }
+    ]
+   },
+   {
+    "type": "reencontro",
+    "primaryId": "PS4|10000000000000012|0",
+    "name": "Tangerine",
+    "encounters": 1,
+    "history": [
+     {
+      "matchGuid": "SIM-LIVE-4V4",
+      "startedAt": "2026-10-05T07:17:53.489Z",
+      "team0": 2,
+      "team1": 1,
+      "result": "win",
+      "wasAlly": false,
+      "goals": 0,
+      "assists": 0,
+      "saves": 0,
+      "shots": 2
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{"event":"MatchCreated","data":{"MatchGuid":"SIM-0001"}}
+{"event":"UpdateState","data":{"MatchGuid":"SIM-0001","Game":{"TimeSeconds":300},"Teams":[{"Score":0},{"Score":0}],"Players":[{"PrimaryId":"steam:me","Name":"Diego","TeamNum":0,"Score":0,"Goals":0,"Assists":0,"Saves":0,"Shots":0,"Boost":33},{"PrimaryId":"steam:nx","Name":"Nexus","TeamNum":0,"Score":0,"Goals":0,"Assists":0,"Saves":0,"Shots":0,"Boost":100},{"PrimaryId":"epic:r3","Name":"R3tro","TeamNum":1,"Score":0,"Goals":0,"Assists":0,"Saves":0,"Shots":0},{"PrimaryId":"epic:wv","Name":"Wavey","TeamNum":1,"Score":0,"Goals":0,"Assists":0,"Saves":0,"Shots":0}]}}
+{"event":"StatfeedEvent","data":{"EventName":"Shot","Player":{"PrimaryId":"epic:r3","Name":"R3tro"}}}
+{"event":"GoalScored","data":{"Scorer":{"PrimaryId":"epic:r3","Name":"R3tro"},"GoalSpeed":142}}
+{"event":"GoalReplayStart","data":{}}
+{"event":"GoalReplayEnd","data":{}}
+{"event":"UpdateState","data":{"MatchGuid":"SIM-0001","Game":{"TimeSeconds":248},"Teams":[{"Score":0},{"Score":1}],"Players":[{"PrimaryId":"steam:me","Name":"Diego","TeamNum":0,"Score":50,"Goals":0,"Assists":0,"Saves":1,"Shots":0,"Boost":12},{"PrimaryId":"steam:nx","Name":"Nexus","TeamNum":0,"Score":0,"Goals":0,"Assists":0,"Saves":0,"Shots":0,"Boost":74},{"PrimaryId":"epic:r3","Name":"R3tro","TeamNum":1,"Score":100,"Goals":1,"Assists":0,"Saves":0,"Shots":1},{"PrimaryId":"epic:wv","Name":"Wavey","TeamNum":1,"Score":20,"Goals":0,"Assists":1,"Saves":0,"Shots":0}]}}
+{"event":"StatfeedEvent","data":{"EventName":"EpicSave","Player":{"PrimaryId":"steam:me","Name":"Diego"}}}
+{"event":"StatfeedEvent","data":{"EventName":"Shot","Player":{"PrimaryId":"steam:me","Name":"Diego"}}}
+{"event":"GoalScored","data":{"Scorer":{"PrimaryId":"steam:me","Name":"Diego"},"GoalSpeed":98}}
+{"event":"UpdateState","data":{"MatchGuid":"SIM-0001","Game":{"TimeSeconds":121},"Teams":[{"Score":1},{"Score":1}],"Players":[{"PrimaryId":"steam:me","Name":"Diego","TeamNum":0,"Score":208,"Goals":1,"Assists":0,"Saves":1,"Shots":1,"Boost":45},{"PrimaryId":"steam:nx","Name":"Nexus","TeamNum":0,"Score":58,"Goals":0,"Assists":1,"Saves":0,"Shots":0,"Boost":30},{"PrimaryId":"epic:r3","Name":"R3tro","TeamNum":1,"Score":100,"Goals":1,"Assists":0,"Saves":0,"Shots":1},{"PrimaryId":"epic:wv","Name":"Wavey","TeamNum":1,"Score":20,"Goals":0,"Assists":1,"Saves":0,"Shots":0}]}}
+{"event":"GoalScored","data":{"Scorer":{"PrimaryId":"steam:nx","Name":"Nexus"},"GoalSpeed":77}}
+{"event":"UpdateState","data":{"MatchGuid":"SIM-0001","Game":{"TimeSeconds":9},"Teams":[{"Score":2},{"Score":1}],"Players":[{"PrimaryId":"steam:me","Name":"Diego","TeamNum":0,"Score":233,"Goals":1,"Assists":1,"Saves":1,"Shots":1,"Boost":80},{"PrimaryId":"steam:nx","Name":"Nexus","TeamNum":0,"Score":158,"Goals":1,"Assists":1,"Saves":0,"Shots":1,"Boost":8},{"PrimaryId":"epic:r3","Name":"R3tro","TeamNum":1,"Score":130,"Goals":1,"Assists":0,"Saves":1,"Shots":2},{"PrimaryId":"epic:wv","Name":"Wavey","TeamNum":1,"Score":20,"Goals":0,"Assists":1,"Saves":0,"Shots":0}]}}
+{"event":"MatchEnded","data":{"MatchGuid":"SIM-0001"}}
+{"event":"PodiumStart","data":{}}
+{"event":"MatchDestroyed","data":{}}

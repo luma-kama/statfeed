@@ -1,0 +1,35 @@
+# Statfeed — Cloudflare Pages headers.
+#
+# Rules that match a request ADD their headers; the same header from two rules is sent as two values. For
+# Content-Security-Policy the browser then enforces BOTH policies, so the stricter one wins. That is how /app/* (the HUD bundle) gets
+# a script-src without 'unsafe-inline' while the generated pages keep theirs.
+#
+# Pages allows 100 rules in this file: that is why the generated pages carry a single catch-all rule, not one per page or per hash.
+#
+# Every page and the HUD: the site loads nothing from outside (a ruler that drives a real browser over every page measures it), so
+# the policy says so. The generated pages have a few inline <script> blocks (the language picker, the first-visit
+# redirect) and inline style attributes, hence 'unsafe-inline' for those two on the catch-all; no page prints anything a visitor
+# typed, and the stricter /app/* rule below removes it for the HUD.
+#   frame-ancestors 'self'  nobody else can embed the site (the /live-preview page embeds the HUD from the same origin)
+#   base-uri 'none'         a planted <base> cannot redirect relative links
+#   form-action 'self'      the site has no form; if one is ever added it can only post here
+#   object-src 'none'       no plugins
+# HSTS (Strict-Transport-Security) is not here on purpose: it is a setting of the zone (SSL/TLS > Edge Certificates), and a header
+# in this file would also be sent by the preview addresses. Recommended value: max-age=31536000, without includeSubDomains or
+# preload until someone decides they are safe.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=(), interest-cohort=()
+
+# The HUD (site/app/, Vite's bundle): external scripts only. connect-src 'self' is what lets it fetch the recording under /live/.
+/app/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'
+
+# /live-preview embeds the HUD (site/app/, same origin) in an <iframe>. frame-src 'self' stays spelled out for this page.
+/live-preview
+  Content-Security-Policy: frame-src 'self'
+
+/live-preview.html
+  Content-Security-Policy: frame-src 'self'

@@ -1,0 +1,27 @@
+# worker/update-check/wrangler.toml
+#
+# NOT PUBLISHED. Deploying this is a maintainer decision (external channel, production infra) and
+# belongs to the maintainer - the publish commands are in the README.md next to it.
+#
+# What this Worker needs in order to exist: a KV namespace. The id below is a placeholder on
+# purpose: `wrangler kv namespace create COUNTS` prints the real id, and that is what goes
+# here. Without it the deploy fails loudly, which is better than going up pointing nowhere.
+
+name = "statfeed-update-check"
+main = "src/index.js"
+compatibility_date = "2026-08-29"
+
+# the latest published version. Optional: when absent, the Worker responds
+# `{"version": null}` and the client falls back to the static `latest.json` on Pages, which is the canonical
+# source. Keeping both in sync is manual work - that is why there is a single source, and
+# this variable only exists for whoever wants the answer along with the ping.
+# [vars]
+# LATEST_VERSION = "0.1.0"
+
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "REPLACE_WITH_THE_ID_WRANGLER_PRINTS"
+
+# No `[observability]`, no logpush, no Analytics Engine: the privacy rule allows ONE
+# number, and request logs keep IPs. If someone ever turns on observability here,
+# they are breaking the Privacy page along with it.

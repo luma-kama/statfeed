@@ -1,0 +1,27 @@
+// web/src/i18n/fr/err.ts — same keys as pt-BR/err.ts (parity locked in
+// index.ts via `satisfies`).
+export const err = {
+  errHostNotAllowed: 'Hôte non autorisé.',
+  errOriginNotAllowed: 'Origine non autorisée.',
+  errConnectionLimitReached: 'Limite de connexions atteinte.',
+  errPlayerNotFound: 'Joueur introuvable.',
+  errRouteNotFound: 'Route introuvable.',
+  errMatchNotFound: 'Match introuvable.',
+  errPeriodFieldsRequired: 'Le nom et la date de début sont obligatoires.',
+  errInvalidId: 'ID invalide.',
+  errPeriodNotFound: 'Période introuvable.',
+  errRankFieldsRequired: 'La playlist, le rang et la date sont obligatoires.',
+  errSettingValueRequired: 'La valeur (texte) est obligatoire.',
+  errNameRequired: 'Le nom est obligatoire.',
+  errNameTooLong: 'Nom trop long.',
+  errInvalidStartsOn: 'Date de début invalide (AAAA-MM-JJ).',
+  errInvalidEndsOn: 'Date de fin invalide (AAAA-MM-JJ) ou vide.',
+  errPeriodEndBeforeStart: 'La date de fin ne peut pas être antérieure à la date de début.',
+  errUnknownField: 'Champ inconnu.',
+  errInvalidPlaylist: 'Playlist invalide.',
+  errInvalidRank: 'Rang invalide.',
+  errInvalidDivision: 'La division doit être comprise entre 1 et 4, ou vide.',
+  errInvalidRecordedAt: 'Date enregistrée invalide.',
+  errTournamentAlreadyActive: 'Un tournoi est déjà en cours.',
+  errTournamentNotActive: 'Aucun tournoi en cours.',
+};

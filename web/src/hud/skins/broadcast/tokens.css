@@ -1,0 +1,70 @@
+/* web/src/hud/skins/broadcast/tokens.css
+   Palette for the Broadcast skin (premium night broadcast). Scoped under
+   :root[data-theme="broadcast"] — only custom properties, overrides the core's
+   defaults. Much of the "glass" already comes for free from here (the
+   surfaces/borders feed the panel gradients); skin.css only adds the finishing
+   touches. */
+:root[data-theme='broadcast'] {
+  /* surfaces — near-black studio (F1 TV style): the background recedes, the
+     light comes from the content */
+  --bg: #04070d;
+  --surface-0: #090e18;
+  --surface-1: #0c1322;
+  --surface-2: #101a2e;
+  --surface-inset: #04070e;
+  --border: rgba(140, 165, 205, 0.14);
+  --divider: rgba(140, 165, 205, 0.1);
+  --inner-light: rgba(215, 230, 255, 0.07);
+
+  /* text */
+  --text-primary: #eef3fa;
+  --text-secondary: #c3cede;
+  --text-muted: #74829a;
+
+  /* accents — amber is the ONLY vivid accent; green/red are a signal, not a party */
+  --accent-score: #f0b43c;
+  --accent-me: #35c98b;
+  --positive: #3cc186;
+  --negative: #e2635f;
+  --danger: #e2635f;
+  --on-accent: #06101e;
+
+  /* stats — desaturated for calm reading; the identity comes from the figurative icon */
+  --stat-goal: #5b9ee6;
+  --stat-assist: #e6b04a;
+  --stat-save: #a184e0;
+  --stat-shot: #d97f8d;
+  --stat-touch: #8595ad;
+  --stat-demo: #e08a52;
+  --stat-boost: #e6b04a;
+
+  /* recurring/storyline — cool purple, consistent with the palette */
+  --accent-recurring: #b07bff;
+  --recurring-glow: #8b5cf6;
+  --recurring-label: #c9b3ff;
+  --recurring-ink: #e2d6ff;
+
+  /* my card / boost */
+  --me-surface-0: #0c2a22;
+  --me-surface-1: #08211d;
+  --boost-grad-0: #a86b12;
+  --ember-0: #ff8c2e;
+  --ember-text: #ffb066;
+
+  /* effects — contained glow: presence, not neon */
+  --glow-score: 0 0 12px rgba(240, 180, 60, 0.22);
+  --glow-me: 0 0 16px rgba(53, 201, 139, 0.16);
+  --fx-level: 1;
+
+  /* geometry — slightly softer corners */
+  --radius: 6px;
+
+  /* motion */
+  --dur-fast: 0.2s;
+  --dur-base: 0.28s;
+  --dur-slow: 0.35s;
+  --dur-slower: 0.55s;
+  --dur-pulse: 1.6s;
+  --ease-broadcast: cubic-bezier(0.16, 1, 0.3, 1);
+  --tracking-caps: 0.1em;
+}

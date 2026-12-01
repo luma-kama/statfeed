@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh" dir="ltr" data-script="sc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Statfeed Score——0 到 10 分的评分是怎么算出来的</title>
+<meta name="description" content="Statfeed Score 详解：一个 0 到 10 分的 Rocket League 单场评分，按局势加权、与胜负无关、有版本号且可审计，也包括它看不到什么。">
+<link rel="canonical" href="https://statfeed.gg/zh/score">
+<link rel="alternate" hreflang="en" href="https://statfeed.gg/score">
+<link rel="alternate" hreflang="pt-BR" href="https://statfeed.gg/pt-br/score">
+<link rel="alternate" hreflang="es" href="https://statfeed.gg/es/score">
+<link rel="alternate" hreflang="de" href="https://statfeed.gg/de/score">
+<link rel="alternate" hreflang="it" href="https://statfeed.gg/it/score">
+<link rel="alternate" hreflang="fr" href="https://statfeed.gg/fr/score">
+<link rel="alternate" hreflang="ru" href="https://statfeed.gg/ru/score">
+<link rel="alternate" hreflang="ja" href="https://statfeed.gg/ja/score">
+<link rel="alternate" hreflang="zh" href="https://statfeed.gg/zh/score">
+<link rel="alternate" hreflang="he" href="https://statfeed.gg/he/score">
+<link rel="alternate" hreflang="ar" href="https://statfeed.gg/ar/score">
+<link rel="alternate" hreflang="x-default" href="https://statfeed.gg/score">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Statfeed Score——0 到 10 分的评分是怎么算出来的">
+<meta property="og:description" content="Statfeed Score 详解：一个 0 到 10 分的 Rocket League 单场评分，按局势加权、与胜负无关、有版本号且可审计，也包括它看不到什么。">
+<meta property="og:image" content="https://statfeed.gg/hero-kickoff-goal-poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:url" content="https://statfeed.gg/zh/score">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230d1220%27/><text x=%2734%27 y=%2746%27 font-family=%27Verdana,sans-serif%27 font-size=%2738%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23ffd75e%27>S</text></svg>">
+<link rel="stylesheet" href="../statfeed.css">
+<style>
+/* ---- Score page: scale ruler + the autopsy scoreboard ---- */
+.scale-ruler { margin: 1.6rem 0 .4rem; }
+.scale-track {
+  position: relative; height: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border);
+}
+.scale-track .seg-blind {
+  position: absolute; top: 0; bottom: 0; left: 90%; right: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 6px,
+    color-mix(in srgb, var(--text-muted) 25%, transparent) 6px 8px);
+}
+.scale-tick {
+  position: absolute; top: -5px; width: 2px; height: 20px;
+  background: var(--text-secondary); transform: skewX(var(--skew));
+}
+.scale-tick.median { background: var(--accent-score); box-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 50%, transparent); }
+.scale-labels { position: relative; height: 2.6rem; margin-top: .5rem; font-size: .72rem; color: var(--text-muted); }
+.scale-labels span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.scale-labels .median { color: var(--accent-score); font-weight: 700; }
+/* The 9.5+ caption is centered on a point at 90% of the track; nowrap, its right half ran past the page edge in
+   German, Japanese and Russian. On a narrow page it wraps inside a width that keeps it on the page (a third line
+   ends inside the .4rem margin under the ruler, so the box keeps its height). */
+@container (max-width: 560px) {
+  .scale-labels span:last-child { white-space: normal; width: max-content; max-width: 6rem; }
+}
+.case-card { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+@media (max-width: 720px) { .case-card { grid-template-columns: 1fr; } }
+.case-side { padding: 1.2rem 1.4rem; }
+.case-side .who { font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem; }
+.case-side .verdict-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2rem; padding: 0 .5rem; margin-bottom: .6rem;
+  font-weight: 700; font-style: italic; font-size: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent-score) 55%, transparent);
+  border-radius: var(--radius); color: var(--accent-score);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+}
+.case-side ul { list-style: none; padding: 0; margin: 0; font-size: .9rem; color: var(--text-secondary); display: grid; gap: .25rem; }
+/* the game's TAB line, like on the scoreboard: mini caps label + tabular number */
+.tab-line { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: .2rem 0 .9rem; padding: .6rem .8rem;
+  background: var(--surface-inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab-line div { min-width: 3.2rem; }
+.tab-line i { display: block; font-style: normal; text-transform: uppercase; letter-spacing: 2px;
+  font-size: .6rem; font-weight: 600; color: var(--text-muted); margin-bottom: .1rem; }
+.tab-line b { font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.validity { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .validity { grid-template-columns: 1fr; } }
+.validity .num { display: block; font-weight: 700; font-style: italic; font-size: 1.9rem; color: var(--accent-score); }
+.validity .cap { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar container">
+    <a class="logo" href="./">STAT<span>FEED</span></a>
+    <nav class="main">
+      <a href="./#features">功能</a>
+      <a href="score">评分</a>
+      <a href="obs">OBS</a>
+      <a href="compare">对比</a>
+      <a href="privacy">隐私</a>
+      <a href="download">下载</a>
+      <select class="lang-picker" id="lang-picker" aria-label="Language"><option value="en">English</option><option value="pt-br">Português (Brasil)</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="fr">Français</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh" selected>中文</option><option value="he">עברית</option><option value="ar">العربية</option></select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="container">
+      <span class="eyebrow">关于评分</span>
+      <h1>STATFEED <span>SCORE</span></h1>
+      <p class="lede tagline">你打的每一场比赛都会得到一个 0 到 10 分的评分——在你自己的电脑上，根据游戏官方 Stats API 的事件计算，按事情发生的时机加权，且与最终比分无关。</p>
+      <p class="lede">这个页面先从它<em>看不到</em>什么讲起——盲区放在最前面，正因为如此，后面的内容才值得信任。</p>
+      <p class="muted small">刚接触这个概念？看看通俗版的<a href="what-is-statfeed-score">&ldquo;什么是 Statfeed Score&rdquo;</a>说明。想知道它和其他工具比起来怎么样？看<a href="compare">对比页面</a>。</p>
+      <div class="scorebar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">盲区，先说在前面</span>
+      <h2>这个评分看不到什么</h2>
+      <p class="lede">Stats API 上报的是事件——进球、扑救、射门、触球，不上报位置信息。下面这些东西评分统统看不到，要么是永久看不到，要么是等哪天证明可以测量了再说：</p>
+      <ul class="honest-list">
+        <li><span class="mark">&times;</span><span><strong>轮转和站位。</strong>正好站在球队需要你的位置上，所以什么都没发生——最好的防守往往一个事件都不会触发。</span></li>
+        <li><span class="mark">&times;</span><span><strong>影子防守。</strong>那种缓慢回防、逼出对手一记烂射的价值，比很多扑救都高，却完全不会生成任何事件。</span></li>
+        <li><span class="mark">&times;</span><span><strong>加速经济。</strong>断掉对手的加速能直接帮你赢下比赛，但 API 在比赛过程中不上报这项数据。</span></li>
+        <li><span class="mark">&times;</span><span><strong>关键一传之前的那一传。</strong>目前只有进球、助攻和射门会被计入。那次帮队友创造出机会、结果被打丢的触球，在我们的测量清单上（需要先通过证据关卡），但还没进评分。</span></li>
+      </ul>
+      <p class="muted small">我们自己定的规矩：没有实测证据证明能预测进球的东西，一律不进评分。测试中的信号会先以数据和徽章的形式出现——绝不会悄悄变成分数。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">一次真实的分歧，拆开来看</span>
+      <h2>游戏加冕了一位球员，Statfeed Score 却选了另一位</h2>
+      <p class="lede">第 204 场比赛，1 比 3 落败，真实数据。游戏把 MVP 皇冠给了帽子戏法的那位。Statfeed Score 则给了那个让比赛没有更早结束的球员。两种选择都说得通——我们只是把理由摆在明面上：</p>
+      <div class="case-card">
+        <div class="panel case-side">
+          <div class="who">游戏的加冕</div>
+          <span class="verdict-chip">6.0</span>
+          <div class="tab-line" aria-label="被加冕球员的计分板数据">
+            <div><i>评分</i><b>603</b></div>
+            <div><i>进球</i><b>3</b></div>
+            <div><i>助攻</i><b>0</b></div>
+            <div><i>扑救</i><b>0</b></div>
+            <div><i>射门</i><b>4</b></div>
+          </div>
+          <ul>
+            <li>帽子戏法，全场游戏内积分最高</li>
+            <li>三个进球里有两个是在胜负已定之后打进的</li>
+          </ul>
+        </div>
+        <div class="panel case-side">
+          <div class="who">Statfeed Score 选中的人</div>
+          <span class="verdict-chip">7.0</span>
+          <div class="tab-line" aria-label="Statfeed Score 选中球员的计分板数据">
+            <div><i>评分</i><b>566</b></div>
+            <div><i>进球</i><b>0</b></div>
+            <div><i>助攻</i><b>1</b></div>
+            <div><i>扑救</i><b>3</b></div>
+            <div><i>射门</i><b>5</b></div>
+          </div>
+          <ul>
+            <li>扑救里有一次神扑，外加一次救世主和一次拆解</li>
+            <li>这些事件全都发生在比赛胜负还没定的时候</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1rem;">游戏内积分奖励的是数量；Statfeed Score 权衡的是<em>什么时候</em>做的、<em>在什么比分下</em>做的。在有记录加冕的比赛里，两者有 87.5% 的情况意见一致（纯靠运气也该有 50%）。剩下 12.5% 不一致，不是什么错误率——那是这套评分有自己的看法，而且拿得出凭证。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">关于量表</span>
+      <h2>6.5 分意味着什么——相对于谁而言</h2>
+      <p class="lede">这套量表锚定在一个明确声明的样本群体的真实百分位上，不是凭感觉定的。<strong>6.5 分 = 校准样本库的中位数表现。</strong>所有真实表现里有一半都落在这条线以下。6.4 分不是烂成绩——它就是中等水平，应用现在会在分数旁边直接把这话说出来。</p>
+      <div class="scale-ruler" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-tick" style="left:30%"></div>
+          <div class="scale-tick median" style="left:65%"></div>
+          <div class="scale-tick" style="left:90%"></div>
+          <div class="seg-blind"></div>
+        </div>
+        <div class="scale-labels">
+          <span style="left:30%">3.0<br>零事件</span>
+          <span class="median" style="left:65%">6.5<br>中位数</span>
+          <span style="left:90%">9.5+<br>数据最少</span>
+        </div>
+      </div>
+      <p class="muted small">声明的样本群体：271 场比赛里的 1,084 次球员表现——全部是 2v2，来自同一位玩家的房间，同一个水平段位。这就是一个本地优先工具的注脚：百分位是拿你和<em>这个样本库</em>比的，而这个样本库会随每个分数一起公开。9.0 分以上是量表数据最少的区间（那里的真实表现样本还很少）——应用会在这类分数上做出相应标注。3v3 会有自己的一套锚点，量表在那之前不会声称能跨模式比较。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">运作机制</span>
+      <h2>什么在推动这个分数</h2>
+      <div class="grid-2">
+        <div class="panel feature">
+          <h3>事件，来自游戏本身</h3>
+          <p>进球、助攻、扑救、神扑、射门、拆解——由 Rocket League 官方 Stats API 在事件发生的当下记录下来。评分里唯一的负分项是乌龙球，从 v2.0 开始它扣固定的分——模型拒绝去猜你那次压力下的解围到底该不该按局势扣分。</p>
+        </div>
+        <div class="panel feature">
+          <h3>局势杠杆</h3>
+          <p>同一次扑救，发生在 2 比 2、还剩 20 秒的时候，比发生在 5 比 0 的时候值钱得多。每个事件都会按当时的比分和时间加权，上限封顶 3 倍，避免某一个瞬间把整场比赛的分数都吃掉。胜负已定之后打进的球价值更低——比赛报告里会用文字明说这一点。</p>
+        </div>
+        <div class="panel feature">
+          <h3>按每分钟计算</h3>
+          <p>总分除以<em>游戏内时钟</em>的分钟数，而不是现实时间——回放和开球前的暂停不会再稀释任何人的评分（以前会，v2.0 修的就是这个）。然后结果再通过公开的百分位锚点，映射到 0 到 10 分的量表上。</p>
+        </div>
+        <div class="panel feature">
+          <h3>什么永远不会影响它</h3>
+          <ul class="honest-list" style="margin-top:.4rem;">
+            <li><span class="mark">&times;</span><span><strong>最终比分。</strong>没有获胜加分。和获胜之间的相关性必须靠打法本身<em>自然浮现</em>出来——而事实也确实如此（见下文）。</span></li>
+            <li><span class="mark">&times;</span><span><strong>花式操作。</strong>Flip Reset 和天花板射门只能拿徽章，不会加分。</span></li>
+            <li><span class="mark">&times;</span><span><strong>队友的终结效率。</strong>算的是你创造出的机会，不管这个机会最后有没有被打进。</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.2rem;">我们公开这套评分的不变规则（就是这个页面）和更新记录（见下文）。我们故意不公开每个事件具体值多少分的明细表，免得变成一份刷分菜单——但你打的每场比赛都会导出一份完整凭证，附带该版本的确切参数，任何人都能拿真实数据重新算一遍。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">拿现实数据检验</span>
+      <h2>拿现实数据检验，用数字说话</h2>
+      <p class="lede">一个想让人认真对待的评分，就该公开自己的审计结果。以下数据基于完整的本地样本库（271 场比赛，在 SFS-2.1 下于 2026 年 8 月重新测量）：</p>
+      <div class="validity">
+        <div class="panel">
+          <span class="num">91.9%</span>
+          <span class="cap">的比赛中，全场最高 Statfeed Score 都出在获胜的一方——而公式里没有任何获胜加分。这个相关性是打法自己浮现出来的。</span>
+        </div>
+        <div class="panel">
+          <span class="num">87.5%</span>
+          <span class="cap">的比例，和游戏自己给获胜方发的 MVP 皇冠意见一致（纯靠运气的水平是 50%）。剩下不一致的，是这套评分自己的看法——记录在案，不藏着掖着。</span>
+        </div>
+        <div class="panel">
+          <span class="num">~40%</span>
+          <span class="cap">的评分波动来自你的队伍，而不是你本人（实测 ICC 为 0.42）。这是任何单场团队游戏评分都逃不掉的天花板——大概打满 20 场取平均之后，这个数字才真正开始属于<em>你</em>。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">有版本号，可审计</span>
+      <h2>让它经得起引用的细则</h2>
+      <dl class="fine-print">
+        <dt>历史即时冻结</dt>
+        <dd>你的评分会在<strong>终场哨响的那一刻计算并冻结</strong>，同时打上模型版本号。之后的任何重新校准都只从那天起生效——你已经拿到手的分数不会被悄悄改动：当某个版本重算历史时，会在这里和<a href="changelog">更新日志</a>里说明。</dd>
+        <dt>版本更新记录</dt>
+        <dd><strong>SFS-2.2</strong>（2026年9月）&mdash; center、clear 和第一触球开始计分（权重 6 / 12 / 3，固定倍率 1.0）；锚点在真实基准上重新校准（1,594 个样本）。按规则这是一次补丁（等级相关 0.9999；评分变化的 p95 为 0.00）。历史已在此版本下重算 &mdash; 是公开宣布的，不是悄悄进行：多数旧评分会变动一位数字，幅度 0.1 到 0.3；最佳评分的纪录没有易主。&middot; <strong>SFS-2.1</strong>（2026 年 8 月）——修复了两处事件顺序问题：助攻现在继承的是本队下一个进球的局势加成，而不是上一个；进球那一刻的比分状态也改成在进球发生前捕获，而不是之后。量表本身没有变——这是一次补丁，不是重新定锚（与 v2.0 的排名相关性为 0.999）。历史数据已经在这个版本下重新计算：之前的数字是测量上的 bug，不是上个月方法本身的问题。 · <strong>SFS-2.0</strong>（2026 年 8 月）——改用游戏时钟做分母；乌龙球改为固定扣分；锚点基于 1,075 个样本重新校准。按我们自己的版本规则（与 v1 的排名相关性为 0.945），这是一次重大版本更新——不是悄悄打的补丁。 · <strong>SFS-1.0-beta</strong>（2026 年 7 月）——首个经过校准的正式版本。</dd>
+        <dt>评分凭证</dt>
+        <dd>每场比赛都会导出一份 JSON 凭证：进入评分计算的每个事件、每个事件当时的比分和时间背景、用到的分母、该版本的完整参数，以及最终算出的评分。对某个数字有异议？自己重新算一遍——争的是一项列在明面上的事实，而不是一个黑箱。</dd>
+        <dt>什么不算一场比赛</dt>
+        <dd>因为掉线而分出胜负的、不到一分钟的残局片段，以及中途放弃的比赛，一律不进入评分统计。弃权比赛会被明确标记。其他模式（Dropshot、Hoops、Rumble……）目前不在评分统计范围内——这是明确的决定，不是遗漏的漏洞。</dd>
+      </dl>
+      <p class="muted small">这套评分是设计来给人核实的，不是拿来让人盲信的。如果你在用 Statfeed，对某个分数不服气——很好。导出凭证，拿列出来的事实说话。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <nav>
+      <a href="./">首页</a>
+      <a href="obs">OBS</a>
+      <a href="compare">对比</a>
+      <a href="privacy">隐私</a>
+      <a href="download">下载</a>
+      <a href="changelog">更新日志</a>
+      <a href="https://github.com/luma-kama/statfeed">源代码</a>
+    </nav>
+    <p>Statfeed 是一款免费、独立的工具，由一名玩家与一个 AI 智能体团队共同开发。它与 Psyonix LLC 或 Epic Games, Inc. 没有任何隶属、认可或赞助关系。Rocket League 是 Psyonix LLC 的商标。Statfeed 读取的是游戏官方的 Stats API，由玩家自己在游戏配置文件里开启。</p>
+    <p class="translation-note">本页面是机器翻译，尚未经任何母语者审校。如与英文页面不一致，以英文页面为准。</p>
+  </div>
+</footer>
+<script>
+document.getElementById('lang-picker').addEventListener('change', function () {
+  try { localStorage.setItem('statfeed.lang', this.value); } catch (e) {}
+  location.href = '../' + (this.value === 'en' ? '' : this.value + '/') + 'score.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+/* web/src/hud/editor/editor.css — editor chrome. Only tokens that ALREADY exist
+   in skins/tokens.css (color/font/radius/shadow) — no new token (a new visual
+   token needs design approval; this is just composition of what already
+   exists). The CANVAS underneath (the real <Hud/>) is never styled by this
+   file — only the frame around it. */
+
+.hud-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  /* the house frame inside the canvas (.status-pill/.portal-link, hud.css) is
+     position:fixed with z-index:5 — without this it leaks over the toolbar
+     (found in a manual smoke test on the real /hud/editor). */
+  position: relative;
+  z-index: 10;
+}
+.editor-toolbar h1 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  margin: 0 8px 0 0;
+}
+.editor-scene-tabs { display: flex; gap: 4px; }
+.editor-scene-tabs button {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.editor-scene-tabs button[aria-selected='true'] {
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border-color: var(--accent-score);
+}
+.editor-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 13px;
+}
+.editor-btn.primary { border-color: var(--accent-score); color: var(--accent-score); }
+.editor-btn[aria-pressed='true'] { background: color-mix(in srgb, var(--accent-score) 20%, var(--surface-2)); }
+.editor-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+.editor-name-input {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-0);
+  color: var(--text-primary);
+  min-width: 160px;
+}
+.editor-save-status { font-size: 12px; }
+.editor-save-status.ok { color: var(--positive); }
+.editor-save-status.err { color: var(--negative); }
+
+.editor-body { display: flex; flex: 1; min-height: 0; }
+
+.editor-sidebar {
+  width: 220px;
+  flex: none;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.editor-sidebar h2 { font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-muted); margin: 0 0 8px; }
+.editor-sidebar ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.editor-sidebar button { text-align: left; width: 100%; padding: 6px 8px; border-radius: var(--radius); border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.editor-sidebar button[aria-current='true'] { background: var(--surface-2); color: var(--text-primary); border-color: var(--accent-score); }
+.editor-btn.subtle { width: 100%; background: transparent; color: var(--text-muted); }
+
+.editor-canvas-wrap { flex: 1; min-width: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 90%, black); }
+.editor-canvas { position: relative; width: 100%; height: 100%; }
+/* "eye from afar": ~15% scale + blur — judge the silhouette, not the text.
+   Just a transform/filter on the editor WRAPPER, never on the real <Hud/>. */
+.editor-canvas-wrap.eye-far .editor-canvas { transform: scale(0.15); filter: blur(1.5px); transform-origin: center; }
+.editor-loading { color: var(--text-muted); font-size: 13px; padding: 24px; }
+.editor-example-note {
+  position: absolute; top: 8px; left: 8px; z-index: 20;
+  font-size: 11px; color: var(--text-muted); background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+  padding: 4px 8px; border-radius: var(--radius); pointer-events: none;
+}
+
+.editor-handle {
+  border: 2px dashed color-mix(in srgb, var(--accent-score) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+  border-radius: var(--radius);
+  cursor: pointer;
+  padding: 0;
+}
+.editor-handle:hover, .editor-handle.selected { border-style: solid; background: color-mix(in srgb, var(--accent-score) 16%, transparent); }
+.editor-handle-label {
+  position: absolute; top: 2px; left: 2px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--on-accent); background: var(--accent-score);
+  padding: 1px 5px; border-radius: 2px;
+}
+
+.editor-side-panel { width: 240px; flex: none; padding: 12px; border-left: 1px solid var(--border); overflow-y: auto; }
+.editor-side-panel h2 { font-size: 13px; margin: 0 0 8px; letter-spacing: 1px; }
+.editor-side-panel ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.editor-side-panel li { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.editor-degree-group { margin-bottom: 10px; }
+.editor-degree-group > span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.editor-degree-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.editor-degree-row button {
+  padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-secondary); cursor: pointer; font-size: 12px;
+}
+.editor-degree-row button[aria-pressed='true'] { border-color: var(--accent-score); color: var(--accent-score); }
+
+.editor-toggle {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-secondary); cursor: pointer; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.editor-toggle[aria-pressed='true'] { background: color-mix(in srgb, var(--positive) 20%, var(--surface-2)); color: var(--positive); border-color: var(--positive); }
+.editor-catalog-badge { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.editor-modal-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, black 60%, transparent); z-index: 50; display: flex; align-items: center; justify-content: center; }
+.editor-modal {
+  width: min(560px, 90vw); max-height: 80vh; overflow-y: auto;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-pin);
+  box-shadow: var(--shadow-panel); padding: 16px;
+}
+.editor-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.editor-modal-head h2 { margin: 0; font-size: 16px; }
+.editor-catalog-group { margin-bottom: 14px; }
+.editor-catalog-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-muted); margin: 0 0 6px; }
+.editor-catalog-group ul { list-style: none; margin: 0; padding: 0; }
+.editor-catalog-item { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--divider); }
+.editor-catalog-id { font-size: 13px; color: var(--text-secondary); font-family: monospace; }
+.editor-catalog-impossivel { border-top: 1px solid var(--divider); padding-top: 10px; font-size: 12px; color: var(--text-muted); }
+.editor-catalog-impossivel h3 { font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin: 0 0 4px; }
+.editor-catalog-impossivel p { margin: 0 0 4px; }

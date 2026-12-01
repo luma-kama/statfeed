@@ -1,0 +1,239 @@
+/* web/src/hud/overlay.css — /overlay (OBS browser source).
+   Background is ALWAYS transparent: overrides the opaque `body { background: ... }` from
+   hud.css (loaded in the same bundle because App.tsx imports Hud/Overlay/Portal
+   statically) with a more specific selector — zero edits to hud.css. All
+   values come from skins/tokens.css (guardrail in tokens.test.ts), like the rest of the
+   HUD; no skin is loaded here (skins paint background/ornament for the opaque HUD,
+   incompatible with native alpha).
+
+   Visual-presence pass (Aug 28): the Browser Source runs at 1920×1080
+   but the stream goes out at 720p — the old typography floor (--fs-xs) landed around 10px in
+   the viewer's eye. Only two tiers: READ (rating, name, stat) ≥ --fs-md; RECOGNIZE
+   (caps label, brand, chip) ≥ --fs-sm, weight ≥ 600, never --text-muted. Every text
+   selector declares an explicit font-weight (500/600/700 — only these three weights are
+   embedded, see main.tsx/fonts.test.ts). */
+
+body[data-app='overlay'] {
+  background: transparent;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* 9-anchor grid (position is USER config, not the skin's).
+   Center column with the EXACT width of the 9:16 vertical crop (crop keeps the full
+   height; safe width = height × 9/16) — it's the safe zone of the `vertical` preset
+   so TikTok/Shorts clips don't cut a widget, for free, with no hardcoded free pixel:
+   overlayWidgets.ts only decides WHICH anchor, the geometry is 100% CSS Grid.
+   NO padding here: padding on the container competed with
+   `calc(9/16 * 100vh)` — the center column overflowed the space left after padding
+   and leaked ~18px at 608×1080. The safety margin now lives in `.ov-anchor`
+   (below), never in the container, so it doesn't shrink the track that IS the safe zone. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr calc(9 / 16 * 100vh) 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  grid-template-areas:
+    'top-left    top-center    top-right'
+    'middle-left middle-center middle-right'
+    'bottom-left bottom-center bottom-right';
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  pointer-events: none; /* additive layer: never captures a click from the OBS composition */
+}
+
+/* One wrapper per cell: stacks (never overlaps) the widgets that landed on the same
+   anchor (e.g. the `vertical` preset puts ratings+brand on both "*-center"). The
+   per-cell margin (not container padding, see above) reproduces the default gutter — in
+   `vh` on both axes (broadcast uses height as the stable margin reference,
+   even horizontally). No margin on the center column: it IS the safe zone, no
+   pixel to spare for breathing room.
+   `--enter-y`: direction the `.ov-goal-in` entrance comes from per
+   the anchor's row — whoever lives at the top enters from above, whoever lives at the
+   bottom enters from below, never the reverse (before, everything rose, making the
+   top tower look like it fell upward). */
+.ov-anchor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ov-anchor[data-row='top'] { justify-content: flex-start; margin-top: 4.5vh; --enter-y: -10px; }
+.ov-anchor[data-row='middle'] { justify-content: center; }
+.ov-anchor[data-row='bottom'] { justify-content: flex-end; margin-bottom: 4.5vh; --enter-y: 10px; }
+.ov-anchor[data-col='left'] { align-items: flex-start; margin-left: 4.5vh; }
+.ov-anchor[data-col='center'] { align-items: center; }
+.ov-anchor[data-col='right'] { align-items: flex-end; margin-right: 4.5vh; }
+/* goal lower-third: more breathing room than the other widgets (6vh → 7vh) */
+.ov-anchor[data-row='bottom'][data-col='center'] { margin-bottom: 7vh; }
+
+/* ── legibility contract ────────────────────────────────────
+   (a) plate opaque enough to stop looking like a hole cut into the video —
+       92% keeps 12.5:1 contrast against the worst possible background (pure white), a
+       real calculation, not a guess.
+   (b) double outline: light hairline (shows over a dark background) + dark ring
+       (shows over a light background) — one of the two polarities always wins. The old
+       6% --border didn't survive h264 against either. */
+.ov-panel {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-1) 92%, transparent),
+    color-mix(in srgb, var(--surface-0) 92%, transparent)
+  );
+  border: 1px solid var(--inner-light);
+  /* the edge marks the TEXT side, not a physical side (same rule as
+     hud.css) — border-inline-start follows the language direction. */
+  border-inline-start: var(--edge-width) solid var(--accent-score);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel), 0 0 0 1px color-mix(in srgb, black 60%, transparent);
+  padding: 10px 14px;
+}
+
+/* Entrance: AMBIENT panels only fade in (opacity), no translateY — the
+   phase change doesn't re-pop the whole tower on every transition. --dur-slow because it's
+   presence, not a broadcast cut (that's `.ov-goal-in` below). */
+.ov-ratings, .ov-session, .ov-brand {
+  animation: ov-fade var(--dur-slow) var(--ease-broadcast);
+}
+@keyframes ov-fade {
+  from { opacity: 0; }
+}
+
+.ov-label {
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-caps);
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+/* ── live rating (Statfeed Score) ───────────────────────────── */
+.ov-ratings { min-width: 16vw; }
+.ov-ratings-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ov-ratings-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 2px 6px; border-inline-start: 3px solid var(--team, var(--border)); font-size: var(--fs-md);
+  border-radius: var(--radius);
+}
+.ov-r-name { text-transform: none; font-weight: 500; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-r-val { font-weight: 700; font-variant-numeric: tabular-nums; transition: color var(--dur-continuous) var(--ease-continuous); }
+.ov-ratings-list li.tier-good .ov-r-val { color: var(--positive); }
+.ov-ratings-list li.tier-mid .ov-r-val { color: var(--accent-score); }
+.ov-ratings-list li.tier-bad .ov-r-val { color: var(--negative); }
+/* "me" row — green is the user; the left bar
+   stays in the TEAM color: it signals something else and doesn't move. */
+.ov-ratings-list li.me { background: color-mix(in srgb, var(--accent-me) 12%, transparent); }
+.ov-ratings-list li.me .ov-r-name { color: var(--accent-me); font-weight: 700; }
+
+/* ── session (series/score, also covers the IDLE panel) ───────── */
+/* Bookkeeping, not a moment: loses the amber, which belongs to
+   the rating (amber is score, and the session doesn't score anything). */
+.ov-session { border-inline-start-color: var(--neutral); }
+.ov-session-vd { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-md); font-weight: 700; }
+.ov-session-vd .w { color: var(--positive); }
+.ov-session-vd .l { color: var(--negative); }
+.ov-streak { text-transform: none; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); margin-left: 4px; }
+.ov-form { display: flex; gap: 3px; margin-top: 6px; }
+.ov-form b {
+  font-size: var(--fs-sm); font-weight: 700; width: 1.5em; height: 1.5em; display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 50%;
+}
+.ov-form b.v { background: color-mix(in srgb, var(--positive) 25%, transparent); color: var(--positive); }
+.ov-form b.d { background: color-mix(in srgb, var(--negative) 25%, transparent); color: var(--negative); }
+
+/* ── goal lower-third (the protagonist) ────────────────────
+   DOUBLE edge in the team color: it's the only widget with reinforcement — it says "this is a
+   moment, not a panel". Bigger padding: the protagonist's plate
+   breathes more. `max-width: 100%` (never vw — vw ignores the `vertical`
+   preset) locks the widget inside the 9:16 center column, the same class of
+   bug this grid has already produced once before.
+   Exit: the node stays MOUNTED from the match's 1st goal onward (never unmounts —
+   only that way can the exit transition instead of vanishing in one frame); `data-on`
+   controls opacity via transition. The broadcast entrance (below)
+   lives in the INNER wrapper `.ov-goal-in`, key={goal.wallClock} — it remounts (and
+   re-animates) on every new goal, without unmounting the parent that would hold the transition. */
+.ov-goal {
+  border-inline-start-width: calc(var(--edge-width) * 2);
+  border-inline-start-color: var(--team, var(--accent-score));
+  padding: 16px 22px;
+  max-width: 100%;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-broadcast);
+}
+.ov-goal[data-on='1'] { opacity: 1; }
+.ov-goal-in {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  animation: ov-cut-in var(--dur-slow) var(--ease-broadcast);
+}
+/* Same wipe as the house `cut-in` (hud.css:27) — overlay.css intentionally doesn't import
+   hud.css (isolated bundle, native transparency), so the 4 keyframe lines
+   are duplicated here. `--enter-y` swaps direction per the
+   anchor (declared in `.ov-anchor` above). */
+@keyframes ov-cut-in {
+  from { opacity: 0; transform: translateY(var(--enter-y, 10px)) scale(0.995); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+.ov-goal-line1 { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.ov-goal-name {
+  font-size: var(--fs-lg); font-weight: 700; color: var(--text-primary); text-transform: none;
+  flex: 1 1 auto; min-width: 0; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* rating chip (the signature): scorer's rating + goal delta, frozen
+   by the SAME two values as the HUD chip (goalRatingsBefore/After) —
+   never the current live rating directly, or the overlay would inherit the two bugs
+   reported earlier (almost never animates; drops during display). */
+.ov-goal-rating {
+  display: inline-flex; align-items: baseline; gap: 6px; flex: 0 0 auto;
+  font-size: var(--fs-md); font-weight: 700; color: var(--accent-score);
+  font-variant-numeric: tabular-nums;
+}
+.ov-goal-delta { font-size: 0.6em; font-weight: 700; color: var(--accent-score); }
+.ov-goal-line2 { display: flex; align-items: baseline; gap: 14px; font-size: var(--fs-md); font-weight: 600; }
+.ov-goal-stat { color: var(--accent-score); font-weight: 700; }
+.ov-goal-flavor {
+  text-transform: none; font-weight: 500; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 1px 8px;
+}
+
+/* ── brand ("powered by STATFEED") ───────────────────────────────────────
+   Signature, not a badge (no box/plate/glow): it should only be READ. Text
+   halo because it's the only overlay glyph that sits OUTSIDE a plate —
+   short radius on purpose (tuned for ~1.9vh, not the HUD's `.tp-player` 60px;
+   at this size a bigger radius turns into a gray blur resampled at 720p). */
+.ov-brand {
+  font-size: var(--fs-sm); font-weight: 600; letter-spacing: var(--tracking-caps);
+  color: var(--text-secondary); text-transform: none;
+  text-shadow: 0 0 3px color-mix(in srgb, black 85%, transparent), 0 1px 6px color-mix(in srgb, black 70%, transparent);
+}
+.ov-brand b { font-weight: 700; color: var(--text-primary); letter-spacing: var(--tracking-caps); }
+
+/* "calm live":
+   Overlay.tsx writes data-calmo on the SAME documentElement that Hud.tsx already
+   reads layout.active from — same consumer pattern as the calm sweep in hud.css,
+   now here too. Only the two ENTRANCE animations (ov-fade/ov-cut-in) disappear; the
+   `.ov-goal`/`.ov-r-val` (opacity/color via `transition:`, not `animation:`) stay
+   CONTINUOUS — the score and rating chip keep moving, the same scope
+   hud.css's calm sweep carves out (only `animation`, never `transition`). Specificity of the
+   `[data-calmo='1'] .ov-x` descendant (0,2,0) already beats the base (0,1,0) alone —
+   overlay.css doesn't load a skin (top of file), so there's no `[data-theme=...]`
+   to compete with like in hud.css (that's the only reason for `:root:root` there). */
+[data-calmo='1'] .ov-ratings, [data-calmo='1'] .ov-session, [data-calmo='1'] .ov-brand, [data-calmo='1'] .ov-goal-in { animation: none; }
+
+/* Covers the NEW keyframes (ov-fade, ov-cut-in) and the NEW
+   transitions (.ov-goal opacity, .ov-r-val color) — needs to come AFTER every rule that
+   declares animation/transition without @media, or the cascade (same specificity,
+   source order) lets the unconditional rule win even with the preference active. */
+@media (prefers-reduced-motion: reduce) {
+  .ov-ratings, .ov-session, .ov-brand, .ov-goal-in { animation: none; }
+  .ov-goal, .ov-r-val { transition: none; }
+}

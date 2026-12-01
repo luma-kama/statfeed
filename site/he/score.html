@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-script="hebrew">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Statfeed Score — איך פועל הציון 0–10</title>
+<meta name="description" content="איך פועל ה-Statfeed Score: ציון 0-10 למשחק ב-Rocket League, משוקלל לפי הקשר, ניטרלי לתוצאה, עם גרסאות וניתן לביקורת. כולל מה שהוא לא יכול לראות.">
+<link rel="canonical" href="https://statfeed.gg/he/score">
+<link rel="alternate" hreflang="en" href="https://statfeed.gg/score">
+<link rel="alternate" hreflang="pt-BR" href="https://statfeed.gg/pt-br/score">
+<link rel="alternate" hreflang="es" href="https://statfeed.gg/es/score">
+<link rel="alternate" hreflang="de" href="https://statfeed.gg/de/score">
+<link rel="alternate" hreflang="it" href="https://statfeed.gg/it/score">
+<link rel="alternate" hreflang="fr" href="https://statfeed.gg/fr/score">
+<link rel="alternate" hreflang="ru" href="https://statfeed.gg/ru/score">
+<link rel="alternate" hreflang="ja" href="https://statfeed.gg/ja/score">
+<link rel="alternate" hreflang="zh" href="https://statfeed.gg/zh/score">
+<link rel="alternate" hreflang="he" href="https://statfeed.gg/he/score">
+<link rel="alternate" hreflang="ar" href="https://statfeed.gg/ar/score">
+<link rel="alternate" hreflang="x-default" href="https://statfeed.gg/score">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Statfeed Score — איך פועל הציון 0–10">
+<meta property="og:description" content="איך פועל ה-Statfeed Score: ציון 0-10 למשחק ב-Rocket League, משוקלל לפי הקשר, ניטרלי לתוצאה, עם גרסאות וניתן לביקורת. כולל מה שהוא לא יכול לראות.">
+<meta property="og:image" content="https://statfeed.gg/hero-kickoff-goal-poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:url" content="https://statfeed.gg/he/score">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230d1220%27/><text x=%2734%27 y=%2746%27 font-family=%27Verdana,sans-serif%27 font-size=%2738%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23ffd75e%27>S</text></svg>">
+<link rel="stylesheet" href="../statfeed.css">
+<style>
+/* ---- Score page: scale ruler + the autopsy scoreboard ---- */
+.scale-ruler { margin: 1.6rem 0 .4rem; }
+.scale-track {
+  position: relative; height: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border);
+}
+.scale-track .seg-blind {
+  position: absolute; top: 0; bottom: 0; left: 90%; right: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 6px,
+    color-mix(in srgb, var(--text-muted) 25%, transparent) 6px 8px);
+}
+.scale-tick {
+  position: absolute; top: -5px; width: 2px; height: 20px;
+  background: var(--text-secondary); transform: skewX(var(--skew));
+}
+.scale-tick.median { background: var(--accent-score); box-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 50%, transparent); }
+.scale-labels { position: relative; height: 2.6rem; margin-top: .5rem; font-size: .72rem; color: var(--text-muted); }
+.scale-labels span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.scale-labels .median { color: var(--accent-score); font-weight: 700; }
+/* The 9.5+ caption is centered on a point at 90% of the track; nowrap, its right half ran past the page edge in
+   German, Japanese and Russian. On a narrow page it wraps inside a width that keeps it on the page (a third line
+   ends inside the .4rem margin under the ruler, so the box keeps its height). */
+@container (max-width: 560px) {
+  .scale-labels span:last-child { white-space: normal; width: max-content; max-width: 6rem; }
+}
+.case-card { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+@media (max-width: 720px) { .case-card { grid-template-columns: 1fr; } }
+.case-side { padding: 1.2rem 1.4rem; }
+.case-side .who { font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem; }
+.case-side .verdict-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2rem; padding: 0 .5rem; margin-bottom: .6rem;
+  font-weight: 700; font-style: italic; font-size: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent-score) 55%, transparent);
+  border-radius: var(--radius); color: var(--accent-score);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+}
+.case-side ul { list-style: none; padding: 0; margin: 0; font-size: .9rem; color: var(--text-secondary); display: grid; gap: .25rem; }
+/* the game's TAB line, like on the scoreboard: mini caps label + tabular number */
+.tab-line { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: .2rem 0 .9rem; padding: .6rem .8rem;
+  background: var(--surface-inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab-line div { min-width: 3.2rem; }
+.tab-line i { display: block; font-style: normal; text-transform: uppercase; letter-spacing: 2px;
+  font-size: .6rem; font-weight: 600; color: var(--text-muted); margin-bottom: .1rem; }
+.tab-line b { font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.validity { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .validity { grid-template-columns: 1fr; } }
+.validity .num { display: block; font-weight: 700; font-style: italic; font-size: 1.9rem; color: var(--accent-score); }
+.validity .cap { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar container">
+    <a class="logo" href="./">STAT<span>FEED</span></a>
+    <nav class="main">
+      <a href="./#features">תכונות</a>
+      <a href="score">ציון</a>
+      <a href="obs">OBS</a>
+      <a href="compare">השוואה</a>
+      <a href="privacy">פרטיות</a>
+      <a href="download">הורדה</a>
+      <select class="lang-picker" id="lang-picker" aria-label="Language"><option value="en">English</option><option value="pt-br">Português (Brasil)</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="fr">Français</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh">中文</option><option value="he" selected>עברית</option><option value="ar">العربية</option></select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="container">
+      <span class="eyebrow">הציון</span>
+      <h1>STATFEED <span>SCORE</span></h1>
+      <p class="lede tagline">ציון 0–10 לכל משחק שאתה משחק — מחושב על המחשב שלך, מתוך אירועי ה-Stats API של המשחק עצמו, משוקלל לפי מתי הדברים קרו, וניטרלי לתוצאה הסופית.</p>
+      <p class="lede">העמוד הזה נפתח במה שהוא <em>לא</em> יכול לראות &mdash; הנקודות העיוורות קודם, כי זה מה שהופך את כל השאר לראוי לאמון.</p>
+      <p class="muted small">חדש כאן? קראו את ההסבר בשפה פשוטה <a href="what-is-statfeed-score">&ldquo;מהו Statfeed Score&rdquo;</a>. סקרנים איך זה משתווה לכלים אחרים? ראו את <a href="compare">ההשוואה</a>.</p>
+      <div class="scorebar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">נקודות עיוורות, מראש</span>
+      <h2>מה הציון לא רואה</h2>
+      <p class="lede">ה-Stats API מדווח על אירועים — גולים, סייבים, בעיטות, נגיעות. הוא לא מדווח על מיקום. כל מה שלמטה בלתי נראה לציון, לצמיתות או עד שיוכח שניתן למדוד:</p>
+      <ul class="honest-list">
+        <li><span class="mark">&times;</span><span><strong>רוטציה ומיקום.</strong> להיות בדיוק במקום שהקבוצה שלך הייתה צריכה אותך, כך שכלום לא קרה — ההגנה הטובה ביותר לרוב לא מייצרת שום אירוע.</span></li>
+        <li><span class="mark">&times;</span><span><strong>הגנת צל.</strong> הנסיגה האיטית שכופה בעיטה גרועה שווה יותר מהרבה סייבים, ולא מייצרת שום אירוע בכלל.</span></li>
+        <li><span class="mark">&times;</span><span><strong>כלכלת בוסט.</strong> להרעיב יריב מבוסט מנצח משחקים. ה-API לא מדווח על זה תוך כדי משחק.</span></li>
+        <li><span class="mark">&times;</span><span><strong>המסירה שלפני המסירה.</strong> כיום רק גולים, אסיסטים ובעיטות מזוכים. הנגיעה שיצרה את ההזדמנות שחבר הקבוצה שלך פספס נמצאת ברשימת המדידה שלנו (עם שער ראיות), לא בציון.</span></li>
+      </ul>
+      <p class="muted small">כלל הבית: שום דבר לא מצטרף לציון בלי ראיות מדודות שהוא מנבא גולים. סיגנלים בבדיקה מופיעים קודם כסטטיסטיקות ותגים — לעולם לא כנקודות שקטות.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">אי-הסכמה אמיתית, מנותחת</span>
+      <h2>כשהמשחק הכתיר שחקן אחד וה-Statfeed Score בחר באחר</h2>
+      <p class="lede">משחק #204, הפסד 1–3, נתונים אמיתיים. כתר ה-MVP של המשחק הלך לבעל ההאט־טריק. ה-Statfeed Score הלך לשחקן שמנע מהמשחק להסתיים מוקדם יותר. שניהם ניתנים להצדקה — שלנו פשוט מפורש לגבי הסיבה:</p>
+      <div class="case-card">
+        <div class="panel case-side">
+          <div class="who">הכתר של המשחק</div>
+          <span class="verdict-chip">6.0</span>
+          <div class="tab-line" aria-label="שורת התוצאה של השחקן המוכתר">
+            <div><i>ציון</i><b>603</b></div>
+            <div><i>גולים</i><b>3</b></div>
+            <div><i>אסיסטים</i><b>0</b></div>
+            <div><i>סייבים</i><b>0</b></div>
+            <div><i>בעיטות</i><b>4</b></div>
+          </div>
+          <ul>
+            <li>האט־טריק, והכי הרבה נקודות במגרש</li>
+            <li>שניים משלושת הגולים הגיעו כשהתוצאה כבר הוכרעה</li>
+          </ul>
+        </div>
+        <div class="panel case-side">
+          <div class="who">הבחירה של Statfeed Score</div>
+          <span class="verdict-chip">7.0</span>
+          <div class="tab-line" aria-label="שורת התוצאה של הבחירה של Statfeed Score">
+            <div><i>ציון</i><b>566</b></div>
+            <div><i>גולים</i><b>0</b></div>
+            <div><i>אסיסטים</i><b>1</b></div>
+            <div><i>סייבים</i><b>3</b></div>
+            <div><i>בעיטות</i><b>5</b></div>
+          </div>
+          <ul>
+            <li>אחד הסייבים היה סייב אפי, בתוספת מציל ודמו</li>
+            <li>כל אחד מהאירועים האלה קרה בזמן שהמשחק עדיין היה חי</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1rem;">הניקוד בתוך המשחק מתגמל נפח; ה-Statfeed Score שוקל <em>מתי</em> ו<em>מול איזו תוצאה</em>. ב-87.5% מהמשחקים עם כתר מתועד, השניים מסכימים (רמת מקריות הייתה 50%). ה-12.5% שבהם הם לא מסכימים אינם שיעור שגיאה — זו דעה של הציון, עם קבלה.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">הסולם</span>
+      <h2>מה 6.5 אומר — ולמי</h2>
+      <p class="lede">הסולם מעוגן לאחוזונים אמיתיים של אוכלוסייה מוצהרת, לא לתחושה. <strong>6.5 = הביצוע החציוני של בסיס הכיול.</strong> חצי מכל הביצועים האמיתיים נמצאים מתחתיו. 6.4 אינו ציון גרוע — זה אמצע השדה, והאפליקציה כעת אומרת את זה ליד המספר.</p>
+      <div class="scale-ruler" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-tick" style="left:30%"></div>
+          <div class="scale-tick median" style="left:65%"></div>
+          <div class="scale-tick" style="left:90%"></div>
+          <div class="seg-blind"></div>
+        </div>
+        <div class="scale-labels">
+          <span style="left:30%">3.0<br>אפס אירועים</span>
+          <span class="median" style="left:65%">6.5<br>חציון</span>
+          <span style="left:90%">9.5+<br>הכי פחות נמדד</span>
+        </div>
+      </div>
+      <p class="muted small">האוכלוסייה המוצהרת: 1,084 ביצועי-שחקן על פני 271 משחקים &mdash; כולם 2v2, לובים של שחקן אחד, אזור מיומנות אחד. זו הערת השוליים של כלי מקומי-קודם: האחוזונים משווים אותך <em>לבסיס הזה</em>, והבסיס מפורסם עם כל מספר. מעל 9.0 הסולם הוא החלק הכי פחות נמדד (עדיין מעט ביצועים אמיתיים שם) &mdash; האפליקציה מסמנת את הציונים האלה בהתאם. 3v3 יקבל עוגנים משלו לפני שהסולם בכלל יטען להשוואה בין מצבים.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">המכניקה</span>
+      <h2>מה מזיז את המספר</h2>
+      <div class="grid-2">
+        <div class="panel feature">
+          <h3>אירועים, מהמשחק עצמו</h3>
+          <p>גולים, אסיסטים, סייבים, סייבים אפיים, בעיטות, דמואים — נרשמים על ידי ה-Stats API הרשמי של Rocket League ברגע שהם קורים. הדבר השלילי היחיד בציון הוא גול עצמי, ומאז v2.0 הוא עולה קנס קבוע: המודל מסרב לנחש אם ה-CLEAR BALL שלך תחת לחץ הצדיק ענישה לפי הקשר.</p>
+        </div>
+        <div class="panel feature">
+          <h3>מנוף ההקשר</h3>
+          <p>אותו סייב שווה יותר ב-2–2 עם 20 שניות שנותרו מאשר ב-5–0. כל אירוע משוקלל לפי התוצאה והשעון באותו רגע, עם תקרה של 3x כדי שאף רגע בודד לא יבלע את המשחק. גולים שנקלעו אחרי שהמשחק כבר הוכרע שווים פחות — ודוח המשחק אומר את זה, במילים.</p>
+        </div>
+        <div class="panel feature">
+          <h3>לדקת משחק</h3>
+          <p>הסך הכל מחולק בדקות של <em>שעון המשחק</em>, לא שעון קיר — ריפליים והפסקות פתיחה לא מדללים את הציון של אף אחד (פעם כן דיללו; התיקון הזה הוא בדיוק מה ש-v2.0 הוא). אז התוצאה ממופה לסולם 0–10 דרך עוגני האחוזונים המפורסמים.</p>
+        </div>
+        <div class="panel feature">
+          <h3>מה שלעולם לא מזיז אותו</h3>
+          <ul class="honest-list" style="margin-top:.4rem;">
+            <li><span class="mark">&times;</span><span><strong>התוצאה הסופית.</strong> אין בונוס ניצחון. קורלציה עם ניצחון חייבת <em>לצמוח</em> מהמשחק בפועל — וזה קורה (ראה למטה).</span></li>
+            <li><span class="mark">&times;</span><span><strong>סטייל.</strong> פליפ ריסטים ובעיטות תקרה מרוויחים תגים, אף פעם נקודות.</span></li>
+            <li><span class="mark">&times;</span><span><strong>הסיום של חבר הקבוצה שלך.</strong> הזיכוי הוא על ההזדמנות שנוצרה, לא על זה אם היא הומרה.</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.2rem;">אנחנו מפרסמים את הקבועים (העמוד הזה) ואת יומן השינויים (למטה). אנחנו במכוון לא מפרסמים את מחירון האירועים כתפריט לפארמינג — אבל כל משחק שאתה משחק מייצא קבלה מלאה עם הפרמטרים המדויקים של הגרסה שלו, כך שכל אחד יכול לשחזר את החישוב על נתונים אמיתיים.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">נמדד מול המציאות</span>
+      <h2>נמדד מול המציאות, במספרים</h2>
+      <p class="lede">ציון שמבקש כבוד צריך לפרסם ביקורת משלו. נמדד על הבסיס המקומי המלא (271 משחקים, נמדד מחדש תחת SFS-2.1, אוגוסט 2026):</p>
+      <div class="validity">
+        <div class="panel">
+          <span class="num">91.9%</span>
+          <span class="cap">מהמשחקים: ה-Statfeed Score הגבוה ביותר במגרש נמצא בקבוצה המנצחת — עם אפס בונוס ניצחון בנוסחה. הקורלציה צומחת מהמשחק בפועל.</span>
+        </div>
+        <div class="panel">
+          <span class="num">87.5%</span>
+          <span class="cap">הסכמה עם כתר ה-MVP של המשחק עצמו בקבוצה המנצחת (רמת מקריות: 50%). אי-ההסכמות הן דעתו של הציון — מתועדות, לא מוסתרות.</span>
+        </div>
+        <div class="panel">
+          <span class="num">~40%</span>
+          <span class="cap">מהשונות בציון שלך היא הקבוצה שלך, לא אתה (נמדד: ICC 0.42). זו התקרה של כל ציון למשחק-קבוצתי בודד — ממוצעים על פני כ-20 משחקים הם המקום שבו המספר הופך <em>שלך</em>.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">עם גרסאות וניתן לביקורת</span>
+      <h2>האותיות הקטנות שהופכות את זה לניתן לציטוט</h2>
+      <dl class="fine-print">
+        <dt>היסטוריה קפואה</dt>
+        <dd>הציון שלך מחושב <strong>וקפוא בשריקת הסיום</strong>, מוחתם בגרסת המודל. כיולים מחדש חלים מאותו יום קדימה — ציון שכבר יש לך אף פעם לא משתנה בשקט: כשגרסה מחשבת מחדש את ההיסטוריה, היא אומרת את זה כאן וב<a href="changelog">יומן השינויים</a>.</dd>
+        <dt>יומן שינויי גרסאות</dt>
+        <dd><strong>SFS-2.2</strong> (ספטמבר 2026) &mdash; center, clear ונגיעה ראשונה מתחילים לצבור ניקוד (משקלים 6 / 12 / 3, מכפיל קבוע 1.0); העוגנים כוילו מחדש על הבסיס האמיתי (1,594 דגימות). לפי הסרגל זו גרסת תיקון (מתאם דרגות 0.9999; p95 של שינוי הציון 0.00). ההיסטוריה חושבה מחדש תחת הגרסה הזו &mdash; בהכרזה, לא בשקט: רוב הציונים הישנים זזים בספרה אחת, בין 0.1 ל‑0.3; שיא הציון הטוב ביותר לא החליף בעלים. &middot; <strong>SFS-2.1</strong> (אוגוסט 2026) &mdash; שני תיקוני סדר אירועים: אסיסט יורש כעת את מכפיל ההקשר של השער הבא של הקבוצה, ולא של הקודם, ומצב התוצאה של שער נלכד לפני שהשער נכנס, לא אחריו. הסולם עצמו לא השתנה &mdash; זהו תיקון (patch), לא סט עוגנים חדש (קורלציית דירוג 0.999 מול v2.0). ההיסטוריה חושבה מחדש תחת גרסה זו: המספרים הקודמים היו באג במדידה, לא השיטה של החודש שעבר. &middot; <strong>SFS-2.0</strong> (אוגוסט 2026) &mdash; מכנה של שעון משחק; קנס גול עצמי קבוע; עוגנים כוילו מחדש על 1,075 מדגמים. לפי כלל הגרסאות שלנו (קורלציית דירוג 0.945 מול v1), זו גרסה מז'ורית &mdash; לא פאץ' שקט. &middot; <strong>SFS-1.0-beta</strong> (יולי 2026) &mdash; הגרסה המכוילת הראשונה.</dd>
+        <dt>הקבלה</dt>
+        <dd>כל משחק מייצא קבלת JSON: האירועים שנכנסו לציון, ההקשר של התוצאה והשעון של כל אחד מהם, המחלק שבו נעשה שימוש, הפרמטרים המלאים של אותה גרסה, והציונים המתקבלים. לא מסכים עם מספר? חשב מחדש — המחלוקת הופכת להיות על עובדה רשומה, לא על קופסה שחורה.</dd>
+        <dt>מה לא נחשב כמשחק</dt>
+        <dd>תיקו שהוכרע בעזיבה, קטעים של פחות מדקה ומשחקים שננטשו אף פעם לא נכנסים לסולם. ויתורים מוחתמים ככאלה. מצבים חלופיים (Dropshot, Hoops, Rumble…) נמצאים מחוץ לאוכלוסייה הנמדדת כיום — מוצהר כהחלטה, לא נשאר כבאג.</dd>
+      </dl>
+      <p class="muted small">נבנה כך שאפשר לבדוק את המספר, לא רק להאמין לו. אם אתה מריץ את Statfeed ורוצה להתווכח עם ציון — מצוין. ייצא את הקבלה והתווכח עם העובדות הרשומות.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <nav>
+      <a href="./">בית</a>
+      <a href="obs">OBS</a>
+      <a href="compare">השוואה</a>
+      <a href="privacy">פרטיות</a>
+      <a href="download">הורדה</a>
+      <a href="changelog">יומן שינויים</a>
+      <a href="https://github.com/luma-kama/statfeed">קוד מקור</a>
+    </nav>
+    <p>Statfeed הוא כלי חינמי ועצמאי שנבנה על ידי שחקן יחיד יחד עם צוות של סוכני בינה מלאכותית. הוא אינו קשור, מאושר או ממומן על ידי Psyonix LLC או Epic Games, Inc. Rocket League הוא סימן מסחרי של Psyonix LLC. Statfeed קורא את ה-Stats API הרשמי של המשחק, שהשחקן מפעיל בקובץ הקונפיגורציה של המשחק עצמו.</p>
+    <p class="translation-note">העמוד הזה הוא תרגום מכונה שאף דובר שפת אם עדיין לא בדק. כאשר הוא שונה מהעמוד באנגלית, העמוד באנגלית הוא הקובע.</p>
+  </div>
+</footer>
+<script>
+document.getElementById('lang-picker').addEventListener('change', function () {
+  try { localStorage.setItem('statfeed.lang', this.value); } catch (e) {}
+  location.href = '../' + (this.value === 'en' ? '' : this.value + '/') + 'score.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+/* web/src/hud/podium.css
+   Post-game podium screen — lives in its own file, apart from
+   hud.css. Imported by Podium.tsx, AFTER hud.css (Hud.tsx's import order —
+   see the comment there): `.postgame`'s row override below has the SAME
+   specificity as hud.css's shared `.intro, .postgame` base rule, and the tie
+   is broken by cascade ORDER, not just file split.
+   Depends on tokens already declared globally by hud.css/tokens.css (--team,
+   --tier-color, --accent-score, --divider, --border, --radius, --shadow-panel,
+   --edge-width, --neutral, --tracking-caps, --dur-*, --ease-*, the .cut-in/
+   .tier-* keyframes/classes) — nothing new minted here. */
+
+/* podium: EVERYONE's Statfeed Score, highlighted and sorted, + individual stats
+   (header icons instead of a written label). The width is
+   FIT-CONTENT: the name column has a ceiling (clamp, not 1fr) — 1fr stretched
+   the row across the whole band and left a dead gap between a short nick and
+   the rating+stats block. The name
+   ceiling is a FIXED length (doesn't depend on the row's content), so every
+   row resolves to the SAME value — that's what keeps the rating and the
+   columns aligned vertically even though each `.pgs-row` is its own grid. */
+.postgame-scores { display: flex; flex-direction: column; gap: clamp(3px, 0.5vh, 6px); align-self: stretch; min-width: 0; }
+.pgs-list { display: flex; flex-direction: column; gap: 5px; }
+/* RATING track with a FIXED width: `auto` would let
+   "10.0" vs "3.0" widen the track per row (each .pgs-row is its own grid) and
+   the icon block would drift ~5px between rows; the header would never line up.
+   The cell holds the rating as a plain number (.pod-score-num, below), centered
+   in the track. */
+.pgs-row, .pgs-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(90px, 12vw, 160px) auto; align-items: center; column-gap: 10px; }
+/* "RL MVP" column (the official RL MVP crown, BEFORE the score
+   track): extra FIXED track only when `.has-mvp` is on the container
+   (Podium.tsx#Postgame, hasMvpColumn) — a payload without `mvp` (old) falls back
+   to the usual template, no gap (same spirit as the rating track above). */
+.postgame-scores.has-mvp .pgs-row, .postgame-scores.has-mvp .pgs-head { grid-template-columns: minmax(0, 1fr) clamp(48px, 7vh, 88px) clamp(90px, 12vw, 160px) auto; }
+/* The table is SUPPORT — the row is a neutral plate (the tier colors only the rating number
+   itself, `.pod-score-num`); before, the whole row was tinted by the tier and fought the MVP cover. */
+.pgs-row { padding: 3px 14px; border-radius: 6px; border-inline-start: 4px solid var(--team); background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
+.pgs-name { font-size: clamp(13px, 1.7vh, 20px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The mock's rating cell is a plain number colored
+   by tier, no box/label (that's the LIVE card's `.pcard-rating`, a different
+   surface) — `.pgs-row` already carries the `tier-*` class (Podium.tsx), so
+   this only needs to read `--tier-color`, same recipe as `.pcard-rating-val`/
+   `.sb-rating b` minus the pill. `justify-self` so it hugs its content instead
+   of stretching in the fixed track. */
+.pod-score-num { justify-self: center; font-size: clamp(18px, 2.7vh, 30px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tier-color); text-shadow: none; }
+
+/* table header: the RATING cell stays empty (no header label); the 7 stat columns use an icon — only shows up with the new payload
+   (`withStats` in Podium.tsx, see postgameStats.ts#hasStatColumns). */
+/* transparent border = same 4px as the rows' border-inline-start; without it the
+   header sits 4px inside every column */
+.pgs-head { padding: 0 14px 2px; border-inline-start: 4px solid transparent; opacity: .95; }
+.hd { font-size: clamp(8px, 1.1vh, 13px); font-weight: 700; letter-spacing: 1.5px; color: var(--text-muted); text-align: center; }
+.hd svg { width: 1.7vh; height: 1.7vh; }
+/* "RL MVP" label doesn't wrap in the narrow track (same nowrap logic as the
+   rating above, minus the overflow: the track (7vh) was already sized for the text). */
+.hd.mvp { white-space: nowrap; }
+/* crown cell: exists in every row when the column is on (withMvp),
+   empty except in the actual MVP's row (sc.mvp) — see Postgame in Podium.tsx. */
+.pgs-mvp { display: flex; align-items: center; justify-content: center; font-size: clamp(14px, 2vh, 26px); color: var(--accent-score); }
+
+/* individual stats block, to the right of the rating: FIXED-width cells
+   (--cell, don't depend on the text) — same reason as the name ceiling above,
+   makes sure the "who saved the most" column actually lines up between players. */
+.pgs-stats { --cell: clamp(18px, min(3.2vh, 4vw), 44px); display: grid; grid-template-columns: calc(var(--cell) * 1.25) repeat(6, var(--cell)); align-items: center; column-gap: 2px; border-inline-start: 1px solid var(--divider); padding-inline-start: 8px; }
+.pgs-head .pgs-stats { border-inline-start-color: transparent; }
+/* cell = just the number (icon lives only in the header, a later adjustment) */
+.st { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.st b { font-size: clamp(12px, 1.6vh, 22px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.st.pts b { font-size: clamp(10px, 1.3vh, 17px); color: var(--text-muted); font-weight: 600; }
+/* dimmed zero (odometer-digit style) — comes before .lead in the cascade */
+.st.zero b { color: color-mix(in srgb, var(--text-primary) 26%, transparent); }
+/* column leader (only when the max is UNIQUE and > 0 — statLeaders()
+   in postgameStats.ts). After .pts/.zero in the cascade so it beats both. */
+.st.lead b { color: var(--accent-score); text-shadow: 0 0 12px color-mix(in srgb, var(--accent-score) 45%, transparent); }
+.st.lead svg { color: var(--accent-score); }
+
+/* ═══ "Capa do jogo" title plate — same "3b · luz"
+   grammar as the GOL screen's `.gc-gol` (hud.css): clean plate, hard light from
+   above, sweeping sheen, light letters with a dark extrusion
+   — sized for "VICTORY"/"DEFEAT" instead of "GOAL"'s fixed 24cqw (this
+   screen isn't a cqw container), and REUSES `.gc-gol`'s own keyframe (gc-gol)
+   and sheen (gc-sheen) by NAME — no 2nd copy of either. Extrusion in
+   `var(--extrude)` (em-relative, same recipe as `.pod-hero-nick`) — NOT the
+   `.gc-gol b` literal cqw values: THAT block's font-size is architecturally
+   fixed (hud.css's own comment), this one is `clamp()`/responsive, so a token
+   that scales with font-size is correct here. ═══ */
+.podium-result {
+  position: relative; display: block; align-self: stretch; text-align: center; white-space: nowrap; padding: 0.18em 0.55em 0.22em 0.4em;
+  /* skewX(-10deg) pushes the top/bottom corners out by tan(10deg) * (plate height / 2) ~ 0.12em each side; the
+     margin pulls the plate in by that much so the skewed BOUNDING BOX lines up with the column's width. */
+  margin-inline: 0.12em;
+  transform: skewX(-10deg); overflow: hidden;
+  font-size: clamp(48px, 12.6vh, 146px); font-weight: 700; font-style: italic; letter-spacing: var(--tracking-script); line-height: 1;
+  color: var(--text-primary);
+  text-shadow: var(--extrude) var(--extrude) 0 var(--on-accent), calc(var(--extrude) * 2) calc(var(--extrude) * 2) 0 var(--on-accent),
+    calc(var(--extrude) * 3) calc(var(--extrude) * 3) 10px color-mix(in srgb, black 45%, transparent);
+}
+/* `.podium-result` alone (0,1,0) would
+   tie in specificity with portal.css's global `.win { color: #4ade80 }` /
+   `.loss { color: #f87171 }` (App.tsx bundles Hud+Portal into ONE stylesheet,
+   so those utility classes are always in scope) — the tie would break by BUNDLE
+   ORDER, not intent, and portal.css could win: the victory word would render green
+   instead of the plate's light `--text-primary`. `.podium-result.win` (0,2,0)
+   declaring its OWN `color` unambiguously beats the bare `.win` (0,2,0 > 0,1,0)
+   regardless of order — `.podium-result.loss` below does the same
+   (that's why DERROTA never shows portal.css's red). */
+.podium-result.win {
+  color: var(--text-primary);
+  background: radial-gradient(ellipse 70% 90% at 22% 0%, color-mix(in srgb, var(--team) 85%, white), transparent 65%),
+    linear-gradient(180deg, color-mix(in srgb, var(--team) 65%, white), var(--team) 55%, color-mix(in srgb, var(--team) 55%, black));
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--team) 85%, white),
+    inset -2px -2px 0 color-mix(in srgb, black 30%, transparent),
+    6px 6px 0 color-mix(in srgb, var(--team) 40%, black), 0 0 50px color-mix(in srgb, var(--team) 55%, transparent);
+  animation: gc-gol var(--dur-slower) linear both;
+}
+.podium-result.win::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, white 38%, transparent) 50%, transparent 60%) 0 0 / 260% 100% no-repeat;
+  animation: gc-sheen var(--dur-pulse) ease-in-out calc(var(--dur-slower) + var(--delay-1)) infinite both;
+}
+/* loss: "neutral plate" — a plate (not loose text), no slam, no sheen. The
+   `.postgame`'s own `.cut-in` (fade) is the ONLY entrance — the peak is
+   celebration, nobody celebrates a loss. */
+.podium-result.loss {
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--text-secondary) 35%, transparent), 6px 6px 0 var(--surface-inset);
+  color: var(--text-secondary); text-shadow: none;
+}
+:root:root[data-calmo='1'] .podium-result.win::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .podium-result.win::before { animation: none; }
+  /* hud.css's own reduced-motion kill for these ties in
+     specificity with the rules that animate them (0,2,0 vs 0,2,0), so the winner
+     was the BUNDLE ORDER. Declared here, with STRICTLY greater specificity
+     (`.postgame` ancestor), so no import order can resurrect the slam/heat entrance. */
+  .postgame .podium-result.win,
+  .postgame .podium-result.win::before,
+  .postgame .postgame-heat { animation: none; }
+  .pod-hero .pod-cup-rare { animation: none; }
+}
+/* --fx-level: 0 ("no decorative effects") needs its own coverage next to
+   calm/reduced-motion. Same mechanism as `.fx-off .fx`
+   (hud.css) but this sheen isn't tagged `.fx` (it's a ::before, no element to
+   tag), so it needs its own rule, same as the trophy emblem below. */
+.fx-off .podium-result.win::before { animation: none; }
+/* --fx-level: 0 also kills the slam (not only the sheen) and the heat
+   entrance, with specificity above the animating rules (`.fx-off` is on `.postgame`
+   itself, hence the compound). */
+.postgame.fx-off .podium-result.win,
+.postgame.fx-off .podium-result.win::before,
+.postgame.fx-off .postgame-heat { animation: none; }
+.podium-score { font-size: clamp(32px, 8vh, 90px); font-weight: 700; display: flex; align-self: center; gap: 0.32em; line-height: 1; }
+.podium-score .x { color: var(--text-muted); }
+
+/* two-column post-game: narrative + match touch heatmap.
+   ── addressable grid ── the only REAL band on this screen: b2 (middle/reading).
+   Result, score, ratings and session form ONE centered block — a full
+   top/bottom strip never existed here; inventing b1/b3 would move that block
+   to the screen's edges and break visual parity.
+   `.postgame` already IS b2's container — no redundant wrapper when there's
+   only one band. b2's own mesh (2 columns, normal flow — a cell stacks, never
+   overlaps): c1 `.postgame-main` (narrative, `data-cell="b2c1"`) · c2
+   `.postgame-heat` (heatmap, conditional, `data-cell="b2c2"`). Frame: none on
+   this screen (status-pill doesn't show up in post-game; just the global
+   odometer, outside the tree). */
+/* position/overflow/isolation/container-type: the win-only stinger/marquee/
+   confetti (reused .gc-slabs/.gc-marquee/.gc-confetti, hud.css) are `position:
+   absolute` and sized in `cqw` — same setup as `.goal-card` (hud.css): an
+   explicit box (width/height already 100%/100vh via the shared rule above)
+   turned into a QUERY CONTAINER, so those units resolve against THIS band
+   instead of falling back to the viewport.
+   `.postgame.postgame`: this rule
+   TIES in specificity (0,1,0) with hud.css's shared `.intro, .postgame
+   {flex-direction: column}` base — relying on import ORDER to break that tie
+   (Hud.tsx loads hud.css before importing Podium.tsx) worked in a production
+   bundle, but Vite's DEV SERVER doesn't inject side-effect CSS in a stable
+   order across runs (confirmed: `document.styleSheets` had podium.css BEFORE
+   hud.css on a fresh `npx vite` boot, flipping the tie — the WHOLE column
+   silently reflowed, pushing the title/score off-screen above the fold,
+   invisible with no error). The doubled selector (0,2,0) makes this
+   deterministic — never depends on which file the bundler/dev-server happens
+   to inject first. */
+.postgame.postgame { flex-direction: row; gap: 4vw; position: relative; overflow: hidden; isolation: isolate; container-type: size; width: 100%; }
+/* ONE width for the whole column. The column owns it (`--pod-w`); the title plate, the MVP hero, the
+   table and the session strip stretch to it — none of them sizes itself. Editor presets (`data-cell`/`slotStyle`:
+   order, scale, opacity) are inline on THIS element, so the single width travels with the arrangement. */
+.postgame-main { --pod-w: min(54vw, 92vh); width: var(--pod-w); max-width: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: clamp(8px, 1.3vh, 16px); }
+/* `--ph-w` lives HERE, on the column, and this is the only definition: the map
+   and the time block's `max-width` read the same variable. Each used to repeat
+   its own `min(34vh, 30vw)` fallback, and changing just one was enough for the
+   block to stop being tied to the map's width — which is exactly what holds
+   the column together when the row has three tiles or a long label. */
+.postgame-heat { --ph-w: min(34vh, 30vw); display: flex; flex-direction: column; align-items: center; gap: 1vh; animation: cut-in var(--dur-slow) var(--ease-broadcast) both; }
+.ph-label { font-size: clamp(12px, 1.8vh, 26px); letter-spacing: var(--tracking-caps); color: var(--text-muted); }
+.ph-canvas { width: var(--ph-w); aspect-ratio: 8192 / 10240; background: color-mix(in srgb, var(--surface-0) 70%, transparent); border: 1px solid var(--border); border-radius: var(--radius); }
+.ph-legend { display: flex; gap: 1.4vw; font-size: clamp(11px, 1.6vh, 22px); letter-spacing: 1px; }
+
+/* ── post-game: TIME block below the touch map ───────────────────────
+   The time stats sit underneath the touch map. The map column has ~260px of
+   empty space below it (at 1920×1080): the block fills that space and the
+   map moves up on its own, nothing shrinks.
+   Three clocks (wall · idle · overtime) + the possession pie. Zero new tokens:
+   the house's plate around the numbers (amber edge = a number meant to
+   be read — same family as the rest of the podium) and team color ONLY on the
+   pie and the percentages (duality is the legitimate use of
+   --team-0/--team-1).
+   CLOCKS-IN-A-ROW layout: the three clocks side by side and possession on its
+   own row below. */
+/* `max-width` tied to the map's width: with overtime there are THREE tiles, and
+   without this they widened the whole column (measured: 441px of tiles vs.
+   369px of map) — the column stopped being a column. Hitting the limit, the
+   row wraps instead of pushing; it's also what holds a long label from another
+   language in check. */
+.pg-tempo { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; margin-top: 1.4vh; padding-top: 1.4vh; border-top: 1px solid var(--divider); width: 100%; max-width: var(--ph-w); }
+/* with no map above (widget turned off in the editor, or a match with no touches),
+   the rule and the breathing room have nothing to separate — the block becomes the column's content */
+.pg-tempo[data-sozinho] { margin-top: 0; padding-top: 0; border-top: none; }
+.pgt-tiles { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.4vw; }
+/* NEUTRAL edge on purpose: a clock isn't scoring — amber belongs to the rating
+   and the scoreboard, and lending it here would dilute the one color that means "point" */
+.pgt-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.2vh;
+  min-width: 4vw; padding: 0.8vh 0.6vw;
+  padding-inline-start: calc(0.6vw - var(--edge-width));
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border); border-inline-start: var(--edge-width) solid var(--neutral);
+  border-radius: var(--radius); box-shadow: var(--shadow-panel);
+}
+/* no nowrap on purpose: "OVERTIME"/"Verlängerung" wrap INSIDE the tile instead
+   of widening it (the tiles stay equal height via the stretch above) */
+.pgt-k { font-size: clamp(10px, 1.4vh, 20px); font-weight: 600; letter-spacing: var(--tracking-caps); color: var(--text-muted); text-align: center; }
+.pgt-v { font-size: clamp(18px, 2.8vh, 42px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--text-primary); }
+.pgt-posse { display: flex; align-items: center; gap: 1vw; }
+.pgt-pizza { width: clamp(44px, 7vh, 104px); height: clamp(44px, 7vh, 104px); filter: drop-shadow(0 2px 10px color-mix(in srgb, black 45%, transparent)); }
+.pgt-posse-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2vh; }
+.pgt-pcts { display: flex; gap: 0.9vw; font-size: clamp(16px, 2.4vh, 36px); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ═══ MVP hero: the match's protagonist — a
+   breathing trophy emblem, nick with extrusion in the team's band, note in
+   amber (amber = a number meant to be read). Sized in px/vh (NOT cqw):
+   unlike the title plate above, the hero's proportions don't depend on the
+   band's own width the way a full-bleed card does. ═══ */
+.pod-hero {
+  position: relative; display: flex; align-items: center; align-self: stretch; gap: clamp(14px, 1.6vw, 30px);
+  padding: clamp(10px, 1.8vh, 22px) clamp(14px, 1.6vw, 30px) clamp(10px, 1.8vh, 22px) clamp(10px, 1vw, 20px); border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border); box-shadow: var(--shadow-panel);
+  max-width: 100%;
+}
+/* RARE (broken/tied personal record): foil frame — same --foil-rare recipe as
+   the GOL card's rare frame (hud.css declares --foil-rare from --team; the
+   var() reference resolves on whichever element sets --team, so it works here
+   too without redeclaring the gradient). */
+.pod-hero.rare {
+  --foil-rare: linear-gradient(135deg, var(--accent-recurring), color-mix(in srgb, var(--accent-recurring) 35%, white), color-mix(in srgb, var(--team) 65%, white), var(--accent-recurring));
+  border: 2px solid transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-recurring) 12%, var(--surface-1)), var(--surface-0)) padding-box, var(--foil-rare) border-box;
+  box-shadow: var(--shadow-panel), 0 0 30px color-mix(in srgb, var(--accent-recurring) 30%, transparent);
+}
+.pod-hero-emb { flex: 0 0 auto; }
+.pod-cup { width: clamp(72px, 13vh, 148px); height: clamp(72px, 13vh, 148px); overflow: visible; }
+.pod-cup-body, .pod-cup-stem, .pod-cup-base { fill: var(--accent-score); stroke: var(--on-accent); stroke-width: 2; }
+.pod-cup-handle { fill: none; stroke: var(--accent-score); stroke-width: 5; }
+.pod-cup-shine { fill: var(--on-accent); opacity: 0.85; }
+/* common case: burst-in once, breathe forever — REUSES .gc-emb-burst (hud.css)
+   by class, not by copying the animation shorthand: calm/reduced-motion
+   already kill it there (hudCss.test.ts's own documented blanket exception),
+   zero new coverage needed for the non-rare cup. */
+/* rare case: the breathing IS the rarity signal (it stays on in calm mode) —
+   same grammar as `.rare .gc-front` (hud.css): survives CALM on purpose (no
+   `[data-calmo='1']` kill entry below). Reduced-
+   motion is NOT the same exception — `.rare .gc-front` ITSELF dies under
+   `prefers-reduced-motion: reduce` (reduced-motion stops everything, calm
+   keeps only the rarity signal). `--fx-level: 0` (fx-off) also has to kill both the rare and
+   the common burst here — neither is tagged `.fx` (that mechanism is for
+   elements the WHOLE decorative layer removes via `display:none`; the burst
+   is a functional part of the emblem's OWN structure, just its animation
+   turns off), so both get their own explicit rule, scoped to `.pod-hero` so
+   this never touches the GOL card's own (unrelated) `.gc-emb-burst`. */
+.pod-cup-still { animation: none; } /* a loss: the burst is drawn, never animated */
+.pod-cup-rare { transform-box: view-box; transform-origin: 0 0; animation: gc-burst-in var(--dur-base) var(--ease-pop) both, gc-breathe var(--dur-pulse) ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pod-cup-rare { animation: none; }
+}
+.fx-off .pod-cup-rare,
+.fx-off .pod-hero .gc-emb-burst { animation: none; }
+.pod-hero-info { min-width: 0; flex: 1; }
+.pod-hero-lbl { display: flex; align-items: center; gap: 6px; color: var(--accent-score); margin-bottom: 2px; }
+.pod-hero-lbl .cap { font-size: clamp(11px, 1.6vh, 18px); letter-spacing: var(--tracking-caps); font-weight: 700; }
+.pod-hero-nick {
+  display: block; font-size: clamp(30px, 6.8vh, 76px); font-weight: 700; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 4px 16px; border-radius: 4px; color: var(--text-primary);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--team) 65%, white), var(--team) 55%, color-mix(in srgb, var(--team) 70%, black));
+  /* extrusion: em-relative --extrude (tokens.css) — resolves against THIS
+     element's own font-size, same technique as .gc-nick, no cqw needed here. */
+  text-shadow: var(--extrude) var(--extrude) 0 var(--on-accent), calc(var(--extrude) * 2) calc(var(--extrude) * 2) 0 var(--on-accent);
+}
+.pod-hero-line { margin-top: 8px; font-size: clamp(11px, 1.7vh, 20px); letter-spacing: var(--tracking-script); font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
+.pod-hero-note { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.pod-hero-note .cap { font-size: clamp(10px, 1.3vh, 14px); letter-spacing: var(--tracking-caps); color: var(--text-muted); }
+.pod-hero-note b { font-size: clamp(48px, 12.4vh, 140px); line-height: 0.85; color: var(--accent-score); text-shadow: 0 0 16px color-mix(in srgb, var(--accent-score) 40%, transparent); font-variant-numeric: tabular-nums; }
+.pod-hero-rib {
+  position: absolute; right: 10px; top: -14px; font-size: clamp(10px, 1.3vh, 14px); letter-spacing: var(--tracking-script); font-weight: 700;
+  text-transform: uppercase; padding: 3px 8px; background: var(--surface-0); border: 1px solid var(--accent-score);
+  color: var(--accent-score); border-radius: 3px; white-space: nowrap;
+}
+.pod-hero.rare .pod-hero-rib { border-color: var(--accent-recurring); color: var(--accent-recurring); }
+
+/* ═══ session strip ("faixa"): horizontal band replacing
+   SessionBoard ONLY here — Idle keeps the vertical card unchanged. Counts
+   wins/losses/streak from `before` to `after` (Podium.tsx#countAtTick); the
+   average rating never counts (no "before" for a single match's own 8.2). ═══ */
+.pod-session { display: flex; flex-wrap: wrap; align-items: center; align-self: stretch; justify-content: space-around; gap: clamp(10px, 1.6vh, 18px) 18px; padding: clamp(6px, 0.9vh, 10px) 16px; border-radius: var(--radius); background: linear-gradient(180deg, var(--surface-1), var(--surface-0)); border: 1px solid var(--border); }
+.pod-session-blk { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pod-session-blk .cap { font-size: clamp(9px, 1.1vh, 12px); letter-spacing: var(--tracking-caps); color: var(--text-muted); white-space: nowrap; }
+.pod-session-wl { display: flex; align-items: baseline; gap: 4px; font-size: clamp(16px, 2.4vh, 28px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pod-session-wl .w { color: var(--positive); }
+.pod-session-wl .l { color: var(--negative); }
+.pod-session-wl i { font-style: normal; font-size: 0.5em; color: var(--text-muted); }
+.pod-session-sep { margin: 0 2px; }
+.pod-session-v { font-size: clamp(16px, 2.4vh, 28px); font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+.pod-session-streak { min-width: 60px; }
+/* the session's OWN record ribbon (the user broke a record without being this
+   match's MVP): plain text,
+   same house style as every other block here — there's no foil/breathing to
+   turn off in the first place (that's the hero block's thing, .pod-hero.rare). */
+.pod-session-record .pod-session-v { color: var(--accent-recurring); }

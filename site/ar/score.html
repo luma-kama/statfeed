@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-script="arabic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Statfeed Score — كيف يعمل التقييم من 0 إلى 10</title>
+<meta name="description" content="كيف يعمل Statfeed Score: تقييم من 0 إلى 10 لكل مباراة في Rocket League، مرجّح حسب السياق، محايد تجاه النتيجة، له إصدارات، وقابل للتدقيق. بما في ذلك ما لا يستطيع رؤيته.">
+<link rel="canonical" href="https://statfeed.gg/ar/score">
+<link rel="alternate" hreflang="en" href="https://statfeed.gg/score">
+<link rel="alternate" hreflang="pt-BR" href="https://statfeed.gg/pt-br/score">
+<link rel="alternate" hreflang="es" href="https://statfeed.gg/es/score">
+<link rel="alternate" hreflang="de" href="https://statfeed.gg/de/score">
+<link rel="alternate" hreflang="it" href="https://statfeed.gg/it/score">
+<link rel="alternate" hreflang="fr" href="https://statfeed.gg/fr/score">
+<link rel="alternate" hreflang="ru" href="https://statfeed.gg/ru/score">
+<link rel="alternate" hreflang="ja" href="https://statfeed.gg/ja/score">
+<link rel="alternate" hreflang="zh" href="https://statfeed.gg/zh/score">
+<link rel="alternate" hreflang="he" href="https://statfeed.gg/he/score">
+<link rel="alternate" hreflang="ar" href="https://statfeed.gg/ar/score">
+<link rel="alternate" hreflang="x-default" href="https://statfeed.gg/score">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Statfeed Score — كيف يعمل التقييم من 0 إلى 10">
+<meta property="og:description" content="كيف يعمل Statfeed Score: تقييم من 0 إلى 10 لكل مباراة في Rocket League، مرجّح حسب السياق، محايد تجاه النتيجة، له إصدارات، وقابل للتدقيق. بما في ذلك ما لا يستطيع رؤيته.">
+<meta property="og:image" content="https://statfeed.gg/hero-kickoff-goal-poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:url" content="https://statfeed.gg/ar/score">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230d1220%27/><text x=%2734%27 y=%2746%27 font-family=%27Verdana,sans-serif%27 font-size=%2738%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23ffd75e%27>S</text></svg>">
+<link rel="stylesheet" href="../statfeed.css">
+<style>
+/* ---- Score page: scale ruler + the autopsy scoreboard ---- */
+.scale-ruler { margin: 1.6rem 0 .4rem; }
+.scale-track {
+  position: relative; height: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border);
+}
+.scale-track .seg-blind {
+  position: absolute; top: 0; bottom: 0; left: 90%; right: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 6px,
+    color-mix(in srgb, var(--text-muted) 25%, transparent) 6px 8px);
+}
+.scale-tick {
+  position: absolute; top: -5px; width: 2px; height: 20px;
+  background: var(--text-secondary); transform: skewX(var(--skew));
+}
+.scale-tick.median { background: var(--accent-score); box-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 50%, transparent); }
+.scale-labels { position: relative; height: 2.6rem; margin-top: .5rem; font-size: .72rem; color: var(--text-muted); }
+.scale-labels span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.scale-labels .median { color: var(--accent-score); font-weight: 700; }
+/* The 9.5+ caption is centered on a point at 90% of the track; nowrap, its right half ran past the page edge in
+   German, Japanese and Russian. On a narrow page it wraps inside a width that keeps it on the page (a third line
+   ends inside the .4rem margin under the ruler, so the box keeps its height). */
+@container (max-width: 560px) {
+  .scale-labels span:last-child { white-space: normal; width: max-content; max-width: 6rem; }
+}
+.case-card { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+@media (max-width: 720px) { .case-card { grid-template-columns: 1fr; } }
+.case-side { padding: 1.2rem 1.4rem; }
+.case-side .who { font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem; }
+.case-side .verdict-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2rem; padding: 0 .5rem; margin-bottom: .6rem;
+  font-weight: 700; font-style: italic; font-size: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent-score) 55%, transparent);
+  border-radius: var(--radius); color: var(--accent-score);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+}
+.case-side ul { list-style: none; padding: 0; margin: 0; font-size: .9rem; color: var(--text-secondary); display: grid; gap: .25rem; }
+/* the game's TAB line, like on the scoreboard: mini caps label + tabular number */
+.tab-line { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: .2rem 0 .9rem; padding: .6rem .8rem;
+  background: var(--surface-inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab-line div { min-width: 3.2rem; }
+.tab-line i { display: block; font-style: normal; text-transform: uppercase; letter-spacing: 2px;
+  font-size: .6rem; font-weight: 600; color: var(--text-muted); margin-bottom: .1rem; }
+.tab-line b { font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.validity { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .validity { grid-template-columns: 1fr; } }
+.validity .num { display: block; font-weight: 700; font-style: italic; font-size: 1.9rem; color: var(--accent-score); }
+.validity .cap { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar container">
+    <a class="logo" href="./">STAT<span>FEED</span></a>
+    <nav class="main">
+      <a href="./#features">الميزات</a>
+      <a href="score">التقييم</a>
+      <a href="obs">OBS</a>
+      <a href="compare">مقارنة</a>
+      <a href="privacy">الخصوصية</a>
+      <a href="download">تنزيل</a>
+      <select class="lang-picker" id="lang-picker" aria-label="Language"><option value="en">English</option><option value="pt-br">Português (Brasil)</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="fr">Français</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh">中文</option><option value="he">עברית</option><option value="ar" selected>العربية</option></select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="container">
+      <span class="eyebrow">التقييم</span>
+      <h1>STATFEED <span>SCORE</span></h1>
+      <p class="lede tagline">تقييم من 0 إلى 10 لكل مباراة تلعبها — يُحسَب على جهازك، من أحداث Stats API الخاصة باللعبة نفسها، مرجّح بحسب توقيت حدوث الأشياء، ومحايد تجاه النتيجة النهائية.</p>
+      <p class="lede">تفتتح هذه الصفحة بما <em>لا</em> يستطيع رؤيته — نقاط العمى
+        أولًا، لأنها ما يجعل البقية جديرًا بالثقة.</p>
+      <p class="muted small">جديد هنا؟ اطّلع على شرح <a href="what-is-statfeed-score">«ما هو Statfeed Score»</a> بلغة مبسّطة. تريد أن تعرف كيف يُقارَن بأدوات أخرى؟ راجع <a href="compare">صفحة المقارنة</a>.</p>
+      <div class="scorebar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">نقاط العمى، منذ البداية</span>
+      <h2>ما لا يراه التقييم</h2>
+      <p class="lede">تُبلّغ Stats API عن الأحداث — الأهداف، التصديات، التسديدات، اللمسات. لكنها لا
+        تُبلّغ عن التمركز. كل ما يلي غير مرئي للتقييم، إما بشكل دائم أو إلى أن يُثبَت أنه قابل للقياس:</p>
+      <ul class="honest-list">
+        <li><span class="mark">&times;</span><span><strong>الروتيشن والتمركز.</strong>
+          أن تكون بالضبط حيث احتاجك فريقك، حتى لا يحدث شيء — أفضل دفاع كثيرًا ما لا يُنتج أي حدث.</span></li>
+        <li><span class="mark">&times;</span><span><strong>الدفاع الظلّي.</strong> التراجع
+          البطيء الذي يجبر الخصم على تسديدة سيئة يساوي أكثر من تصديات كثيرة، ولا يُنتج أي
+          حدث على الإطلاق.</span></li>
+        <li><span class="mark">&times;</span><span><strong>اقتصاد البوست.</strong> حرمان
+          الخصم من البوست يفوز بالمباريات. وStats API لا تُبلّغ عن ذلك أثناء اللعب.</span></li>
+        <li><span class="mark">&times;</span><span><strong>التمريرة التي سبقت التمريرة الحاسمة.</strong>
+          اليوم تُحتسَب فقط الأهداف والتمريرات الحاسمة والتسديدات. أما اللمسة التي صنعت الفرصة
+          التي أهدرها زميلك فهي على قائمة القياس لدينا (بشرط إثبات الدليل)، وليست ضمن
+          التقييم بعد.</span></li>
+      </ul>
+      <p class="muted small">قاعدة البيت: لا شيء يُضاف إلى التقييم من دون دليل مقيس على
+        أنه يتنبأ بالأهداف. الإشارات قيد الاختبار تظهر أولًا كإحصاءات وشارات — لا كنقاط صامتة أبدًا.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">خلاف حقيقي، مُفكَّك</span>
+      <h2>عندما توّجت اللعبة لاعبًا واختار Statfeed Score لاعبًا آخر</h2>
+      <p class="lede">المباراة رقم 204، خسارة 1 مقابل 3، ببيانات حقيقية. ذهب تاج MVP في اللعبة
+        إلى صاحب الهاتريك. أما Statfeed Score فذهب إلى اللاعب الذي منع المباراة من الانتهاء مبكرًا.
+        كلا الاختيارين له ما يبرّره — والفرق أن اختيارنا يوضّح السبب صراحة:</p>
+      <div class="case-card">
+        <div class="panel case-side">
+          <div class="who">تاج اللعبة</div>
+          <span class="verdict-chip">6.0</span>
+          <div class="tab-line" aria-label="سطر لوحة النتائج للاعب المتوَّج">
+            <div><i>النقاط</i><b>603</b></div>
+            <div><i>الأهداف</i><b>3</b></div>
+            <div><i>التمريرات الحاسمة</i><b>0</b></div>
+            <div><i>التصديات</i><b>0</b></div>
+            <div><i>التسديدات</i><b>4</b></div>
+          </div>
+          <ul>
+            <li>هاتريك، وأعلى نقاط داخل اللعبة في الملعب</li>
+            <li>هدفان من أصل ثلاثة سُجّلا بعدما حُسمت النتيجة بالفعل</li>
+          </ul>
+        </div>
+        <div class="panel case-side">
+          <div class="who">اختيار Statfeed Score</div>
+          <span class="verdict-chip">7.0</span>
+          <div class="tab-line" aria-label="سطر لوحة النتائج للاعب الذي اختاره Statfeed Score">
+            <div><i>النقاط</i><b>566</b></div>
+            <div><i>الأهداف</i><b>0</b></div>
+            <div><i>التمريرات الحاسمة</i><b>1</b></div>
+            <div><i>التصديات</i><b>3</b></div>
+            <div><i>التسديدات</i><b>5</b></div>
+          </div>
+          <ul>
+            <li>واحدة من التصديات كانت تصدّيًا أسطوريًا، إضافة إلى منقذ وديمو</li>
+            <li>كل واحد من هذه الأحداث حدث والمباراة ما زالت حيّة</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1rem;">النقاط داخل اللعبة تكافئ الكمّية؛ أما
+        Statfeed Score فيزن <em>متى</em> حدث الأمر و<em>أمام أي نتيجة</em>. في 87.5% من
+        المباريات التي سُجّل فيها تاج، يتّفق الاثنان (بينما الصدفة وحدها كانت لتعطي 50%). أما
+        نسبة الـ12.5% التي يختلفان فيها فليست معدّل خطأ — إنها التقييم وهو يُبدي رأيًا، مدعومًا بإيصال.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">المقياس</span>
+      <h2>ماذا تعني 6.5 — ولمن</h2>
+      <p class="lede">المقياس مرتكز على مئينات حقيقية لمجموعة مُعلَنة، لا على
+        شعور عابر. <strong>6.5 = الأداء الوسيط لقاعدة المعايرة.</strong> نصف
+        كل الأداءات الحقيقية يقع تحتها. 6.4 ليست علامة سيئة — إنها منتصف
+        المجموعة، والتطبيق يقول ذلك الآن بجانب الرقم.</p>
+      <div class="scale-ruler" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-tick" style="left:30%"></div>
+          <div class="scale-tick median" style="left:65%"></div>
+          <div class="scale-tick" style="left:90%"></div>
+          <div class="seg-blind"></div>
+        </div>
+        <div class="scale-labels">
+          <span style="left:30%">3.0<br>بلا أحداث</span>
+          <span class="median" style="left:65%">6.5<br>الوسيط</span>
+          <span style="left:90%">9.5+<br>الأقل قياسًا</span>
+        </div>
+      </div>
+      <p class="muted small">المجموعة المُعلَنة: 1,084 أداء لاعب عبر 271
+        مباراة — كلها 2v2، في غرف لاعب واحد، ومنطقة مهارة واحدة. تلك هي حاشية
+        أداة تعمل محليًا أولًا: المئينات تقارنك بـ<em>هذه القاعدة</em>، والقاعدة
+        تُنشَر مع كل رقم. فوق 9.0 يكون المقياس هو الجزء الأقل قياسًا
+        (أداءات حقيقية قليلة هناك حتى الآن) — والتطبيق يُشير إلى تلك التقييمات وفقًا لذلك.
+        وسيحصل 3v3 على مرجعياته الخاصة قبل أن يدّعي المقياس المقارنة بين الأنماط.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">الآلية</span>
+      <h2>ما الذي يحرّك الرقم</h2>
+      <div class="grid-2">
+        <div class="panel feature">
+          <h3>الأحداث، من اللعبة نفسها</h3>
+          <p>الأهداف، والتمريرات الحاسمة، والتصديات، والتصديات الأسطورية، والتسديدات،
+            والتدميرات — تُسجّلها Stats API الرسمية لـRocket League لحظة وقوعها. السلبية الوحيدة
+            في التقييم هي الهدف العكسي، ومنذ الإصدار v2.0 يكلّف عقوبة ثابتة: النموذج يرفض
+            التخمين إن كانت كرتك المُبعَدة تحت الضغط تستحق عقوبة سياقية.</p>
+        </div>
+        <div class="panel feature">
+          <h3>رافعة السياق</h3>
+          <p>التصدّي نفسه يساوي أكثر عند نتيجة 2 مقابل 2 وقبل 20 ثانية من النهاية،
+            مقارنة بنتيجة 5 مقابل 0. كل حدث مرجّح بحسب النتيجة والوقت في تلك اللحظة، بحدّ أقصى
+            3 أضعاف حتى لا تلتهم لحظة واحدة المباراة كلها. الأهداف
+            المسجّلة بعد حسم النتيجة تساوي أقل — وتقرير المباراة يقول ذلك بالكلمات.</p>
+        </div>
+        <div class="panel feature">
+          <h3>لكل دقيقة لعب</h3>
+          <p>يُقسَم المجموع على دقائق <em>وقت اللعب داخل المباراة</em>، لا الوقت
+            الفعلي على الساعة — فالريبلاي وتوقّفات الانطلاقة لا تُخفّف تقييم أحد (كانت تفعل ذلك
+            سابقًا؛ وهذا الإصلاح هو جوهر v2.0). بعدها تُعاد صياغة النتيجة على مقياس من 0 إلى 10
+            عبر مرجعيات المئينات المنشورة.</p>
+        </div>
+        <div class="panel feature">
+          <h3>ما لا يحرّكه أبدًا</h3>
+          <ul class="honest-list" style="margin-top:.4rem;">
+            <li><span class="mark">&times;</span><span><strong>النتيجة النهائية.</strong> لا مكافأة
+              على الفوز. العلاقة بالفوز يجب أن <em>تنبثق</em> من الأداء — وهي
+              تنبثق فعلًا (انظر أدناه).</span></li>
+            <li><span class="mark">&times;</span><span><strong>الأسلوب.</strong> فليب ريسيت
+              وتسديدات السقف تكسب شارات، لا نقاطًا أبدًا.</span></li>
+            <li><span class="mark">&times;</span><span><strong>إنهاء زميلك للفرصة.</strong>
+              الفضل يُحتسَب لصناعة الفرصة، لا لتحويلها من عدمه.</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.2rem;">ننشر الثوابت (هذه الصفحة) وسجلّ التغييرات (أدناه). ونمتنع
+        عمدًا عن نشر قائمة أسعار كل حدث كقائمة فارمنغ — لكن كل مباراة تلعبها تُصدِّر إيصالًا
+        كاملًا بالمعطيات الدقيقة لإصدارها، بحيث يستطيع أي شخص إعادة الحساب على بيانات حقيقية.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">مُقاس في مواجهة الواقع</span>
+      <h2>مُقاس في مواجهة الواقع، بالأرقام</h2>
+      <p class="lede">أي تقييم يطلب الاحترام عليه أن ينشر تدقيقه الخاص. قِيس على
+        القاعدة المحلية الكاملة (271 مباراة، أُعيد قياسها تحت SFS-2.1، أغسطس 2026):</p>
+      <div class="validity">
+        <div class="panel">
+          <span class="num">91.9%</span>
+          <span class="cap">من المباريات: أعلى Statfeed Score في الملعب يكون في صفوف الفريق
+            الفائز — رغم انعدام أي مكافأة فوز في المعادلة. العلاقة تنبثق من
+            الأداء.</span>
+        </div>
+        <div class="panel">
+          <span class="num">87.5%</span>
+          <span class="cap">اتّفاق مع تاج MVP الخاص باللعبة في صفوف الفريق الفائز (مستوى
+            الصدفة: 50%). حالات الاختلاف هي رأي التقييم — موثَّقة، لا
+            مخفيّة.</span>
+        </div>
+        <div class="panel">
+          <span class="num">~40%</span>
+          <span class="cap">من تباين تقييمك مصدره فريقك، لا أنت (المقاس: ICC 0.42).
+            هذا هو السقف لأي تقييم لكل مباراة في لعبة جماعية — والمتوسط عبر
+            نحو 20 مباراة هو حيث يصبح الرقم <em>ملكك أنت</em>.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">بإصدارات وقابل للتدقيق</span>
+      <h2>التفاصيل الدقيقة التي تجعله قابلًا للاستشهاد</h2>
+      <dl class="fine-print">
+        <dt>سجلّ مجمّد</dt>
+        <dd>يُحسَب تقييمك <strong>ويتجمّد عند صافرة النهاية</strong>، مختومًا بإصدار
+          النموذج. عمليات إعادة المعايرة تسري من ذلك اليوم فصاعدًا — التقييم الذي لديك
+          بالفعل لا يتغيّر أبدًا بصمت: وحين تعيد نسخة حسابَ السجل، تقول ذلك هنا وفي <a href="changelog">سجل التغييرات</a>.</dd>
+        <dt>سجلّ تغييرات الإصدارات</dt>
+        <dd><strong>SFS-2.2</strong> (سبتمبر 2026) &mdash; center وclear واللمسة الأولى صارت تمنح نقاطًا (أوزان 6 / 12 / 3، مضاعِف ثابت 1.0)؛ وأُعيدت معايرة المرتكزات على القاعدة الحقيقية (1,594 عيّنة). وفق القاعدة فهذه ترقيّة تصحيحية (ارتباط الرتب 0.9999؛ p95 لتغيّر التقييم 0.00). أُعيد حساب السجل تحت هذه النسخة &mdash; بإعلان لا بصمت: معظم التقييمات القديمة تتحرك رقمًا واحدًا، من 0.1 إلى 0.3؛ والرقم القياسي لأفضل تقييم لم يتغيّر صاحبه. &middot; <strong>SFS-2.1</strong> (أغسطس 2026) — إصلاحان لترتيب الأحداث: التمريرة الحاسمة
+          ترث الآن مضاعف سياق الهدف التالي للفريق، لا السابق، وتُلتقط حالة النتيجة عند الهدف قبل
+          وقوعه، لا بعده. المقياس نفسه لم يتغيّر — هذا تصحيح (patch)، لا مجموعة مرجعيات جديدة
+          (ارتباط الترتيب 0.999 مقابل v2.0). أُعيد احتساب التاريخ تحت هذا الإصدار: الأرقام
+          السابقة كانت خطأ في القياس، لا منهجية الشهر الماضي. · <strong>SFS-2.0</strong> (أغسطس 2026) — مقام قائم على وقت اللعب داخل
+          المباراة؛ عقوبة ثابتة للهدف العكسي؛ مرجعيات أُعيدت معايرتها على 1,075 عيّنة. وفق
+          قاعدة الإصدارات لدينا (ارتباط الترتيب 0.945 مقابل v1)، هذا إصدار رئيسي — لا
+          تصحيحًا صامتًا. · <strong>SFS-1.0-beta</strong> (يوليو 2026) — أول إصدار
+          مُعايَر.</dd>
+        <dt>الإيصال</dt>
+        <dd>تُصدِّر كل مباراة إيصالًا بصيغة JSON: الأحداث التي دخلت التقييم، وسياق النتيجة
+          والوقت لكل واحد منها، والمقام المستخدم، والمعطيات الكاملة لذلك الإصدار،
+          والتقييمات الناتجة. تختلف مع رقم ما؟ أعد الحساب — يصبح الخلاف حول حقيقة
+          مُدرَجة، لا حول صندوق أسود.</dd>
+        <dt>ما لا يُحتسَب كمباراة</dt>
+        <dd>التعادلات المحسومة بالمغادرة، والأجزاء الأقل من دقيقة، والمباريات المتروكة لا
+          تدخل المقياس أبدًا. حالات الانسحاب تُختَم على هذا الأساس. الأنماط البديلة
+          (Dropshot، Hoops، Rumble…) خارج مجموعة التقييم حاليًا — بقرار مُعلَن، لا كخلل
+          مُهمَل.</dd>
+      </dl>
+      <p class="muted small">بُني هذا كي يُتحقَّق من الرقم، لا أن يُصدَّق فقط. إن كنت
+        تُشغّل Statfeed وتريد الجدال مع تقييم ما — جيد. صدِّر الإيصال وجادل بالحقائق
+        المُدرَجة.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <nav>
+      <a href="./">الرئيسية</a>
+      <a href="obs">OBS</a>
+      <a href="compare">مقارنة</a>
+      <a href="privacy">الخصوصية</a>
+      <a href="download">تنزيل</a>
+      <a href="changelog">سجل التغييرات</a>
+      <a href="https://github.com/luma-kama/statfeed">الشيفرة المصدرية</a>
+    </nav>
+    <p>Statfeed أداة مجانية ومستقلة، بناها لاعب واحد مع فريق من وكلاء الذكاء الاصطناعي. وهي غير مرتبطة بشركة Psyonix LLC أو Epic Games, Inc.، ولا مدعومة أو معتمدة من أي منهما. Rocket League علامة تجارية
+      لشركة Psyonix LLC. يقرأ Statfeed واجهة Stats API الرسمية للعبة، التي يفعّلها اللاعب بنفسه في
+      ملف تهيئة اللعبة.</p>
+    <p class="translation-note">هذه الصفحة ترجمة آلية لم يراجعها أي متحدّث أصلي بعد. وإذا اختلفت عن الصفحة الإنجليزية، فالعبرة بالصفحة الإنجليزية.</p>
+  </div>
+</footer>
+<script>
+document.getElementById('lang-picker').addEventListener('change', function () {
+  try { localStorage.setItem('statfeed.lang', this.value); } catch (e) {}
+  location.href = '../' + (this.value === 'en' ? '' : this.value + '/') + 'score.html';
+});
+</script>
+</body>
+</html>

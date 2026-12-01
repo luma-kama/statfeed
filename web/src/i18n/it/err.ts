@@ -1,0 +1,27 @@
+// web/src/i18n/it/err.ts — same keys as ../pt-BR/err.ts (parity checked
+// in ../index.ts via `satisfies`). Italian translation.
+export const err = {
+  errHostNotAllowed: 'Host non consentito.',
+  errOriginNotAllowed: 'Origin non consentito.',
+  errConnectionLimitReached: 'Limite di connessioni raggiunto.',
+  errPlayerNotFound: 'Giocatore non trovato.',
+  errRouteNotFound: 'Rotta non trovata.',
+  errMatchNotFound: 'Partita non trovata.',
+  errPeriodFieldsRequired: 'Nome e data di inizio sono obbligatori.',
+  errInvalidId: 'ID non valido.',
+  errPeriodNotFound: 'Periodo non trovato.',
+  errRankFieldsRequired: 'Playlist, rank e data sono obbligatori.',
+  errSettingValueRequired: 'Il valore (testo) è obbligatorio.',
+  errNameRequired: 'Il nome è obbligatorio.',
+  errNameTooLong: 'Nome troppo lungo.',
+  errInvalidStartsOn: 'Data di inizio non valida (AAAA-MM-GG).',
+  errInvalidEndsOn: 'Data di fine non valida (AAAA-MM-GG) o vuota.',
+  errPeriodEndBeforeStart: 'La data di fine non può essere precedente alla data di inizio.',
+  errUnknownField: 'Campo sconosciuto.',
+  errInvalidPlaylist: 'Playlist non valida.',
+  errInvalidRank: 'Rank non valido.',
+  errInvalidDivision: 'La divisione deve essere 1-4 o vuota.',
+  errInvalidRecordedAt: 'Data di registrazione non valida.',
+  errTournamentAlreadyActive: "C'è già un torneo in corso.",
+  errTournamentNotActive: 'Nessun torneo in corso.',
+};

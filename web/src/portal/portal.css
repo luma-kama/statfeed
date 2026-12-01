@@ -1,0 +1,592 @@
+/* web/src/portal/portal.css */
+:root { color-scheme: dark; }
+.portal {
+  display: flex; min-height: 100vh;
+  /* --font-script follows Rajdhani by default and swaps on its own when the
+     language uses an alphabet it doesn't cover (tokens.css, [data-script]) */
+  font-family: var(--font-script, 'Rajdhani', 'Segoe UI', system-ui, sans-serif);
+  background:
+    radial-gradient(900px 400px at 15% -10%, rgba(24,120,232,0.14), transparent 60%),
+    #070c16;
+  color: #e8eefc;
+}
+.sidebar { width: 220px; flex-shrink: 0; background: #0b1220; border-right: 1px solid rgba(255,255,255,0.06); padding: 20px 0; position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
+.nav-spacer { flex: 1; }
+.brand { font-size: 26px; font-weight: 800; font-style: italic; letter-spacing: 2px; padding: 0 20px 18px; }
+.brand span { color: #ffd75e; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 20px; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(232,238,252,0.6); text-decoration: none; border-inline-start: 3px solid transparent; }
+.nav-item:hover { color: #e8eefc; background: rgba(255,255,255,0.03); }
+.nav-item.on { color: #ffb01e; border-inline-start-color: #f2842c; background: rgba(242,132,44,0.08); }
+.nav-item.hud-link { margin-top: 18px; color: #4ade80; }
+.nav-icon { width: 20px; text-align: center; }
+.content { flex: 1; padding: 28px clamp(20px, 3vw, 44px); min-width: 0; }
+.page-title { font-size: 30px; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 20px; }
+
+/* Narrow screens. The fixed 220px sidebar left only ~155px
+   of `.content` at 375px: EVERY portal page overflowed horizontally, the
+   renovated ones included (dashboard 489px, matches 683px, measured by CDP on
+   master). Here it becomes a horizontal bar at the top and the content gets
+   the full width. Single global rule for this pass — don't edit inside
+   Statistics/vitrine. */
+@media (max-width: 720px) {
+  .portal { flex-direction: column; }
+  .sidebar {
+    width: auto; height: auto; position: static; flex-direction: row; align-items: center;
+    overflow-x: auto; overflow-y: hidden; padding: 0 4px; gap: 2px;
+    border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .brand { font-size: 20px; padding: 0 12px; flex-shrink: 0; }
+  .nav-spacer { flex: 0 0 8px; }
+  /* horizontal bar: the active-page indicator moves from the side to the bottom */
+  .nav-item {
+    padding: 12px 12px 9px; font-size: 13px; white-space: nowrap; flex-shrink: 0;
+    border-inline-start: none; border-bottom: 3px solid transparent;
+  }
+  .nav-item.on { border-inline-start-color: transparent; border-bottom-color: #f2842c; }
+  .nav-item.hud-link { margin-top: 0; }
+  .content { padding: 18px 14px; }
+  /* From here down the selector needs `.portal` in front: a media query does NOT
+     add specificity, and these classes are defined further down in the file — without
+     the prefix, the 3-column rule further below would keep winning by source order.
+     `minmax(0,1fr)` and not `1fr`: a grid's `auto` track never shrinks below the
+     item's minimum content, and a child that doesn't wrap stretches the whole column. */
+  .portal .v3-mid, .portal .v1-stories, .portal .destaques, .portal .agg-grid,
+  .portal .v1-top, .portal .v2-cols { grid-template-columns: minmax(0, 1fr); }
+  /* a wide table scrolls within itself instead of pushing the whole page */
+  .portal table.v3-table, .portal table.stats-table { display: block; overflow-x: auto; }
+  /* the Estudio list is a grid table with 7 fixed columns (524px of track alone):
+     on narrow screens the tracks switch to `auto` + `minmax(0,1fr)`, which is the
+     same thing a table does — width by content, with the two text columns yielding. */
+  .portal .v1-head, .portal .v1-row {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto auto;
+    gap: 8px; padding-inline: 6px; font-size: 13px;
+  }
+  /* a grid item has min-width:auto: without this the arena name doesn't shrink,
+     overflows the track, and sits ON TOP of the score chip (seen in the 375 screenshot). */
+  .portal .v1-head > span, .portal .v1-row > span { min-width: 0; overflow-wrap: anywhere; }
+}
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.panel-2 { background: linear-gradient(180deg, #121b2e, #0e1626); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; padding: 16px 18px; }
+.muted { color: rgba(232,238,252,0.55); }
+table.stats-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.stats-table th { text-align: left; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(232,238,252,0.5); padding: 8px 10px; }
+table.stats-table td { padding: 9px 10px; border-top: 1px solid rgba(255,255,255,0.05); }
+table.stats-table tr.clickable:hover { background: rgba(255,255,255,0.03); cursor: pointer; }
+.win { color: #4ade80; } .loss { color: #f87171; }
+/* abandoned = --neutral from tokens.css (fixed identity semantics: red is
+   loss/danger, and a match nobody finished isn't a loss). Only new tone in
+   this ticket, and it was already a token — no color invented. */
+.abandon { color: var(--abandon-c); }
+.btn { font: inherit; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 4px; background: #1878e8; color: #fff; cursor: pointer; }
+.btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #e8eefc; }
+.btn.danger { background: #7f1d1d; }
+input.field, select.field { font: inherit; background: #0a1120; border: 1px solid rgba(255,255,255,0.15); color: #e8eefc; padding: 7px 10px; border-radius: 4px; }
+.row-gap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+/* signature labels: caps + tracking only where the alphabet has case
+   (a no-op in CJK/Hebrew, and in Arabic the tracking would break the ligatures) */
+.stat-card-label { font-size: 11px; letter-spacing: var(--tracking-script, 2px); text-transform: var(--caps-script, uppercase); color: rgba(232,238,252,0.5); }
+.stat-card-value { font-size: 32px; font-weight: 800; font-style: italic; margin-top: 4px; }
+.stat-card-sub { font-size: 12px; margin-top: 2px; }
+.delta.up { color: #4ade80; } .delta.down { color: #f87171; } .delta.flat { color: rgba(232,238,252,0.4); }
+.chart { display: block; }
+.chart-empty { padding: 24px 0; font-size: 13px; text-align: center; }
+
+/* Touch heatmap (per-player + average profile) */
+.touch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; margin-top: 10px; }
+.touch-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.touch-canvas { width: 100%; aspect-ratio: 8192 / 10240; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; }
+.profile-heat { max-width: 300px; margin-top: 10px; }
+
+/* ── Dashboards V1/V2/V3 (design approved in the 2026-07-27 mock) ─────────── */
+.portal {
+  --panel-0: #121b2e; --panel-1: #0e1626;
+  --muted-c: rgba(232,238,252,0.55); --faint-c: rgba(232,238,252,0.35);
+  --line-c: rgba(255,255,255,0.06);
+  --amber: #ffd75e; --amber-chip: #f5b93d;
+  --win-c: #4ade80; --loss-c: #f87171; --abandon-c: var(--neutral);
+}
+.eyebrow { font-size: 11px; letter-spacing: var(--tracking-script, 2.5px); text-transform: var(--caps-script, uppercase); color: var(--muted-c); font-weight: 600; }
+/* isolate + ltr: in RTL the bidi algorithm would reorder "4–1" to "1–4" (the dash
+   is neutral between two numbers). Digits are always read left to right. */
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.up { color: var(--win-c); } .down { color: var(--loss-c); }
+.clickable { cursor: pointer; }
+
+.chip { display: inline-flex; align-items: baseline; gap: 7px; font-weight: 700; border-radius: 4px; padding: 3px 9px; font-size: 15px; }
+.chip .vd { font-size: 11px; letter-spacing: 1px; }
+.chip.w { background: rgba(74,222,128,0.12); color: var(--win-c); }
+.chip.l { background: rgba(248,113,113,0.12); color: var(--loss-c); }
+.chip.a { background: color-mix(in srgb, var(--abandon-c) 14%, transparent); color: var(--abandon-c); }
+
+.rs-badge { display: inline-block; min-width: 44px; text-align: center; font-weight: 700; font-size: 15px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line-c); background: rgba(255,255,255,0.03); }
+.rs-badge.good { border-color: rgba(74,222,128,0.55); box-shadow: inset 0 0 12px rgba(74,222,128,0.08); }
+.rs-badge.mid { border-color: rgba(245,185,61,0.5); }
+.rs-badge.bad { border-color: rgba(248,113,113,0.45); }
+
+/* Style badges (a track outside the rating — score backlog #1) */
+.style-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; margin: 0 4px 4px 0; border: 1px solid var(--line-c); background: rgba(255,255,255,0.03); color: var(--muted-c); }
+
+.flag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; }
+.flag.mvp { background: var(--amber-chip); color: #10141f; }
+.flag.ot { background: rgba(24,120,232,0.25); color: #9cc4f5; }
+.flag.hat { background: rgba(242,132,44,0.25); color: #f7b083; }
+
+.tooltip { position: fixed; z-index: 90; pointer-events: none; background: #04070e; border: 1px solid rgba(255,255,255,0.14); border-radius: 5px; padding: 8px 11px; font-size: 13px; line-height: 1.45; display: none; max-width: 260px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+.tooltip .tt-title { font-weight: 700; }
+.tooltip .tt-muted { color: var(--muted-c); }
+
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted-c); margin-top: 6px; }
+.legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* V1 · Estudio */
+.v1-top { display: grid; grid-template-columns: 1fr 320px; gap: 18px; margin-bottom: 18px; }
+.v1-form, .v1-rs, .v1-tape { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 18px 22px; }
+.v1-rs { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.v1-streak { font-size: clamp(30px, 3.4vw, 46px); font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; line-height: 1.05; margin: 6px 0 14px; }
+.v1-streak .hl { color: var(--amber); }
+.v1-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.form-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 52px; border-radius: 5px; padding: 7px 6px 5px; border: 1px solid var(--line-c); }
+.form-chip b { font-size: 17px; line-height: 1; }
+.form-chip i { font-style: normal; font-size: 11px; color: var(--muted-c); }
+.form-chip.w { background: rgba(74,222,128,0.10); border-color: rgba(74,222,128,0.35); }
+.form-chip.l { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.3); }
+.form-chip.now { outline: 2px solid var(--amber); outline-offset: 1px; }
+.v1-sub { margin-top: 14px; display: flex; gap: 26px; flex-wrap: wrap; font-size: 14px; color: var(--muted-c); }
+.v1-sub b { color: #e8eefc; font-size: 16px; }
+.v1-rs-dial { position: relative; width: 168px; height: 168px; margin: 8px 0 4px; }
+.v1-rs-dial svg { position: absolute; inset: 0; }
+.v1-rs-val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.v1-rs-val b { font-size: 52px; font-weight: 700; font-style: italic; line-height: 1; color: var(--amber); }
+.v1-rs-val i { font-style: normal; font-size: 11px; letter-spacing: 2px; color: var(--muted-c); text-transform: uppercase; }
+.v1-rs-delta { font-size: 13.5px; color: var(--muted-c); }
+.v1-stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.story { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-inline-start: 4px solid var(--amber-chip); border-radius: 6px; padding: 13px 16px; }
+.story.blue { border-inline-start-color: #1878e8; }
+.story.orange { border-inline-start-color: #f2842c; }
+.story h4 { margin: 3px 0 2px; font-size: 19px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.story p { margin: 0; font-size: 13.5px; color: var(--muted-c); }
+.v1-tape { padding-bottom: 10px; margin-bottom: 22px; }
+.v1-head { display: grid; grid-template-columns: 92px 1.2fr 96px 1.5fr 70px 64px 118px; gap: 14px; padding: 4px 12px 8px; }
+.v1-head span { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint-c); font-weight: 600; }
+.v1-rows { display: flex; flex-direction: column; }
+.v1-row { display: grid; grid-template-columns: 92px 1.2fr 96px 1.5fr 70px 64px 118px; gap: 14px; align-items: center; padding: 9px 12px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 14.5px; }
+.v1-row:hover { background: rgba(255,255,255,0.03); }
+.v1-row .when { color: var(--muted-c); }
+.v1-row .arena { font-weight: 600; }
+.v1-row .arena i { font-style: normal; color: var(--faint-c); font-weight: 500; font-size: 12.5px; }
+.v1-row .lineup { color: var(--muted-c); font-size: 13.5px; }
+.v1-row .lineup b { color: #e8eefc; font-weight: 600; }
+
+/* V2 · Manchete */
+.v2-hero { padding: 8px 0 18px; border-bottom: 1px solid var(--line-c); margin-bottom: 20px; }
+.v2-headline { font-size: clamp(44px, 5.4vw, 82px); font-weight: 700; font-style: italic; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; margin: 8px 0 12px; text-wrap: balance; }
+.v2-headline .hl { color: var(--amber); }
+.v2-deck { font-size: 17px; font-weight: 500; color: var(--muted-c); max-width: 68ch; line-height: 1.5; margin: 0; }
+.v2-deck b { color: #e8eefc; font-weight: 600; }
+.v2-band { display: flex; gap: 34px; flex-wrap: wrap; align-items: baseline; margin: 18px 0 4px; }
+.v2-kpi b { display: block; font-size: 34px; font-weight: 700; font-style: italic; line-height: 1; }
+.v2-kpi.lead b { font-size: 46px; color: var(--amber); }
+.v2-kpi i { font-style: normal; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); font-weight: 600; }
+.v2-cols { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+.v2-chart-panel, .v2-ficha { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 16px 20px; }
+.v2-best { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+.v2-best:first-of-type { border-top: none; }
+.v2-best b { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.v2-best .label { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted-c); font-weight: 600; }
+.v2-best .at { font-size: 11.5px; color: var(--faint-c); white-space: nowrap; }
+.v2-days { margin-top: 24px; }
+.v2-day-head { display: flex; align-items: baseline; gap: 14px; margin: 20px 0 8px; }
+.v2-day-head h3 { margin: 0; font-size: 21px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.v2-day-head .sum { font-size: 13.5px; color: var(--muted-c); }
+.v2-match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.v2-card { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 11px 13px; }
+.v2-card:hover { border-color: rgba(255,255,255,0.16); }
+.v2-card .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.v2-card .hour { font-size: 12px; color: var(--faint-c); }
+.v2-card .box { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted-c); }
+.v2-card .box b { color: #e8eefc; }
+
+/* V3 · Cockpit */
+.v3-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.v3-kpi { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 12px 16px; }
+.v3-kpi b { display: block; font-size: 30px; font-weight: 700; font-style: italic; margin-top: 3px; line-height: 1; }
+.v3-kpi .d { font-size: 12.5px; margin-top: 5px; font-weight: 600; }
+.v3-kpi .d span:last-child { color: var(--faint-c); font-weight: 500; }
+.v3-mid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.v3-panel { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 13px 16px; }
+.v3-panel h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); font-weight: 600; }
+table.v3-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.v3-table th { text-align: left; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint-c); padding: 8px 10px; font-weight: 600; }
+table.v3-table th.r, table.v3-table td.r { text-align: end; }
+/* `end` alone misaligns the numeric column in RTL: the `.num` cell has
+   `direction: ltr` (otherwise the bidi would invert "4–1"), so ITS `end` lands on the
+   physical right while the header's `end`, under rtl, lands on the left. `start` inside a
+   `direction: ltr` is the same edge as the header's `end` — measured: 0.0px
+   difference between the th's text box and the td's. */
+[dir="rtl"] table.v3-table td.r.num { text-align: start; }
+table.v3-table td { padding: 8px 10px; border-top: 1px solid rgba(255,255,255,0.05); }
+table.v3-table tr:hover td { background: rgba(255,255,255,0.03); }
+.v3-table .when { color: var(--muted-c); white-space: nowrap; }
+.v3-table .arena { font-weight: 600; }
+.v3-table .stat-strip { color: var(--muted-c); font-size: 13px; white-space: nowrap; }
+.v3-table .stat-strip b { color: #e8eefc; font-weight: 600; }
+
+/* ══ Matches: listing ═════════════════════════════════════════════════ */
+.portal { --team-0: #1878e8; --team-1: #f2842c; --team-0-hi: #4da3ff; --team-1-hi: #ffb066; --roxo: #c084fc; --me-c: #34d399; /* = tokens.css --accent-me */ }
+
+.destaques { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+@media (max-width: 1100px) { .destaques { grid-template-columns: 1fr; } }
+.bloco { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 15px 16px 12px; }
+.bloco.b1 { border-inline-start: 4px solid var(--roxo); }
+.bloco.b2 { border-inline-start: 4px solid var(--me-c); }
+.bloco.b3 { border-inline-start: 4px solid var(--amber); }
+.bloco h2 { margin: 0; font-size: 19px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.bloco .sub { font-size: 12.5px; margin: 2px 0 10px; line-height: 1.4; }
+.bloco .vazio { font-size: 13.5px; padding: 10px 0; }
+.dest { display: block; text-decoration: none; color: inherit; border-top: 1px solid rgba(255,255,255,0.05); padding: 11px 0 10px; }
+.dest:first-of-type { border-top: none; }
+.dest:hover { background: rgba(255,255,255,0.03); }
+.dest .l1 { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.dest .l2 { display: block; font-size: 13.5px; line-height: 1.45; margin-top: 5px; color: #cbd5e1; }
+.dest .l3 { display: block; font-size: 11.5px; margin-top: 4px; }
+.porque { font-size: 9.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; white-space: nowrap; background: rgba(255,215,94,0.13); color: var(--amber); border: 1px solid rgba(255,215,94,0.3); }
+
+.filtros { padding: 12px 14px; margin-bottom: 12px; }
+.pill { font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; background: #101827; color: var(--muted-c); border: 1px solid var(--line-c); border-radius: 99px; padding: 7px 13px; cursor: pointer; }
+.pill:hover { color: #e8eefc; border-color: rgba(255,255,255,0.2); }
+.pill.on { background: var(--amber); color: #06101e; border-color: transparent; }
+.pill.v.on { background: var(--win-c); } .pill.d.on { background: var(--loss-c); color: #fff; }
+.filtros .sep { width: 1px; height: 24px; background: rgba(255,255,255,0.08); }
+.limpar { font: inherit; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; background: none; border: 0; color: var(--muted-c); cursor: pointer; text-decoration: underline; }
+.limpar:hover { color: #e8eefc; }
+.contagem { margin-left: auto; font-size: 13.5px; }
+.contagem b { color: #e8eefc; font-size: 15px; }
+
+.lista-partidas th.ord { cursor: pointer; user-select: none; }
+.lista-partidas th.ord:hover { color: #e8eefc; }
+.ord-seta { font-style: normal; color: var(--amber); margin-left: 3px; }
+.lista-partidas tr.win td:first-child { box-shadow: inset 3px 0 0 var(--win-c); }
+.lista-partidas tr.loss td:first-child { box-shadow: inset 3px 0 0 var(--loss-c); }
+.lista-partidas tr.abandoned td:first-child { box-shadow: inset 3px 0 0 var(--abandon-c); }
+.lista-partidas .arena i { font-style: normal; color: var(--faint-c); font-size: 12px; }
+.lista-partidas .selos { display: flex; gap: 4px; flex-wrap: wrap; }
+.flag.vir { background: rgba(255,215,94,0.2); color: var(--amber); }
+.flag.wo { background: rgba(255,255,255,0.06); color: var(--muted-c); }
+/* Abandoned carries MORE weight than the gray Forfeit (.flag.wo): it's the only
+   explanation for why the row has no W/L or rating, so it needs to read at a glance —
+   hence the full --neutral background instead of white at 6%. Strong neutral, never red. */
+/* caps via CSS, not the dictionary: the old seals hardcoded "CARREGOU"/"W.O." in
+   uppercase across 11 files, and uppercase doesn't exist in Japanese, Chinese, Hebrew,
+   and Arabic. `--caps-script` is already the house mechanism for this and becomes a
+   no-op in those scripts — the same key serves the seal, the detail title, and the aria-label. */
+.flag.abandon { background: color-mix(in srgb, var(--abandon-c) 30%, transparent); color: var(--text-primary); text-transform: var(--caps-script, uppercase); }
+/* W.O. (walkover) is distinct from Forfeit (.flag.wo, gray) — it reuses
+   the purple already used for "outside the normal game" (overtime-adjacent) in this file. */
+.flag.walkover { background: rgba(192,132,252,0.2); color: #c084fc; }
+/* "Carried and lost": a high rating in a loss — same purple as "rare/
+   special" (identidade-visual), its own class so it doesn't collide with walkover. */
+.flag.carried { background: rgba(192,132,252,0.2); color: #c084fc; }
+
+/* ══ Matches: detail (3 views) ═════════════════════════════════════════════════ */
+.match-head { margin-bottom: 16px; align-items: flex-start; }
+/* A5+S8: discreet line under the score (garbage-time cutoff + receipt link) —
+   shared by the 3 views (Transmissao/Dossie/Cronica), so it lives here,
+   not in each variant. */
+.match-subnote { font-size: 12.5px; color: var(--muted-c); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.match-subnote a { color: var(--muted-c); text-decoration: underline; text-underline-offset: 2px; }
+.match-subnote a:hover { color: #e8eefc; }
+.tdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.v3-table tr.me td { background: rgba(52,211,153,0.07); }
+.v3-table tr.me td:first-child { color: var(--me-c); font-weight: 700; }
+.nota-rodape { font-size: 12.5px; color: var(--muted-c); line-height: 1.55; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05); }
+.nota-rodape b { color: var(--amber); }
+.mt-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin: 14px 0; }
+@media (max-width: 1000px) { .mt-cols { grid-template-columns: 1fr; } }
+
+/* A · Transmissao */
+.scorebug { display: grid; grid-template-columns: 1fr auto 1fr; background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; overflow: hidden; position: sticky; top: 0; z-index: 20; }
+.sb-team { display: flex; align-items: center; gap: 16px; padding: 12px 18px; min-width: 0; }
+.sb-team.t0 { border-inline-start: 5px solid var(--team-0); }
+.sb-team.t1 { border-inline-end: 5px solid var(--team-1); flex-direction: row-reverse; text-align: right; }
+.sb-goals { font-size: 54px; font-weight: 700; font-style: italic; line-height: .9; transition: color .3s, transform .3s; }
+.sb-goals.bump { transform: scale(1.14); color: var(--amber); }
+.sb-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sb-names .lbl { font-size: 10.5px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; }
+.t0 .sb-names .lbl { color: var(--team-0-hi); } .t1 .sb-names .lbl { color: var(--team-1-hi); }
+.sb-names .who { font-size: 14px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px 24px; background: #0a1120; border-left: 1px solid rgba(255,255,255,0.08); border-right: 1px solid rgba(255,255,255,0.08); }
+.sb-clock { font-size: 28px; font-weight: 700; line-height: 1; }
+.sb-phase { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; color: var(--muted-c); }
+.sb-phase.ot { color: var(--roxo); }
+.sb-live { display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--loss-c); }
+.sb-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--loss-c); }
+.sb-live.on i { animation: blink 1.1s steps(2, end) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+
+.fita-wrap { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-inline-start: 5px solid var(--amber); border-radius: 6px; padding: 13px 16px 10px; margin-top: 12px; }
+.fita { width: 100%; display: block; cursor: crosshair; }
+.fita .mk { cursor: pointer; }
+.fita .body { transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.fita .mk:hover .body { transform: scale(1.3); }
+.fita .mk.future .body { opacity: .3; }
+.fita .mk.sel .body { transform: scale(1.4); }
+.transporte { margin-top: 8px; }
+.btn.play { background: var(--amber); color: #06101e; min-width: 118px; }
+.dica { font-size: 11.5px; margin-left: auto; }
+
+.no-ar { min-height: 240px; }
+.oa { animation: oaIn .45s cubic-bezier(.16,1,.3,1); }
+@keyframes oaIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+.oa-kind { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; flex-wrap: wrap; }
+.oa-tag { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; padding: 5px 10px; border-radius: 3px; background: #0a1120; border: 1px solid var(--line-c); }
+.oa-tag.goal { background: var(--amber); color: #06101e; border-color: transparent; }
+.oa-tag.save { background: rgba(74,222,128,0.18); color: var(--win-c); border-color: rgba(74,222,128,0.35); }
+.oa-tag.style { background: rgba(192,132,252,0.18); color: var(--roxo); border-color: rgba(192,132,252,0.35); }
+.oa-when, .oa-vazio .oa-when { font-size: 12px; color: var(--muted-c); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+.oa-who { font-size: 36px; font-weight: 700; font-style: italic; line-height: 1.05; margin: 6px 0 2px; }
+.oa-sub { font-size: 15px; color: #cbd5e1; line-height: 1.45; }
+.oa-seals { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.style-badge.selo { background: rgba(192,132,252,0.15); color: var(--roxo); border-color: rgba(192,132,252,0.32); }
+.oa-metrics { display: flex; gap: 22px; margin-top: 14px; flex-wrap: wrap; }
+.oa-metric b { display: block; font-size: 25px; font-weight: 700; font-style: italic; line-height: 1.05; color: var(--amber); }
+.oa-metric i { display: block; font-style: normal; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); font-weight: 700; }
+.oa-vazio { padding-top: 14px; }
+
+.escada { margin-top: 8px; }
+.degrau { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 10px; padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; font-size: 14px; }
+.degrau:hover, .degrau.sel { background: rgba(255,255,255,0.04); }
+.degrau .t { font-size: 12.5px; color: var(--muted-c); font-weight: 700; }
+.degrau .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.degrau.t0 .who { color: var(--team-0-hi); } .degrau.t1 .who { color: var(--team-1-hi); }
+.degrau .sc { font-weight: 700; font-size: 15px; }
+.degrau.lead0 .sc { color: var(--team-0-hi); } .degrau.lead1 .sc { color: var(--team-1-hi); } .degrau.tie .sc { color: var(--muted-c); }
+.degrau .ot-flag { font-size: 9px; letter-spacing: 2px; color: var(--roxo); font-weight: 700; }
+
+/* B · Dossie */
+.v3-kpi.kpi-me { border-inline-start: 4px solid var(--me-c); } .v3-kpi.kpi-hi { border-inline-start: 4px solid var(--amber); } .v3-kpi.kpi-rec { border-inline-start: 4px solid var(--roxo); }
+.fluxo { margin-top: 14px; border-inline-start: 5px solid var(--amber); }
+.fluxo-svg { width: 100%; display: block; margin-top: 8px; }
+.fluxo-svg .mk { cursor: default; }
+.barra { display: grid; grid-template-columns: 116px 1fr 54px; align-items: center; gap: 10px; padding: 7px 0; }
+.barra.small { grid-template-columns: 100px 1fr 58px; }
+.barra .who { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra .who.me { color: var(--me-c); font-weight: 700; }
+.trilho { height: 14px; background: #0a1120; border-radius: 3px; overflow: hidden; position: relative; }
+.trilho i { display: block; height: 100%; border-radius: 3px; }
+.trilho i.over { position: absolute; inset: 0; }
+.trilho .cnt { position: absolute; right: 7px; top: -1px; font-size: 11px; font-weight: 700; color: var(--muted-c); }
+.barra .val { text-align: right; font-weight: 700; font-size: 15px; }
+.dirbar { font-size: 11px; color: var(--muted-c); letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin: 8px 0; }
+.lev { display: inline-flex; align-items: center; gap: 7px; justify-content: flex-end; }
+.lev .lt { width: 50px; height: 7px; background: #0a1120; border-radius: 99px; overflow: hidden; }
+.lev .lt i { display: block; height: 100%; background: var(--amber); }
+.agregados { margin-top: 14px; }
+.agg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 26px; }
+.poss { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #0a1120; margin-top: 8px; }
+.poss i { display: block; height: 100%; }
+
+/* C · Cronica */
+.cr-hero { border-inline-start: 5px solid var(--amber); padding-inline-start: 20px; margin-bottom: 22px; }
+.cr-headline { font-size: clamp(34px, 4.4vw, 58px); font-weight: 700; font-style: italic; text-transform: uppercase; line-height: .98; margin: 8px 0 0; text-wrap: balance; }
+.cr-headline em { font-style: inherit; color: var(--amber); }
+.cr-deck { font-size: 18px; line-height: 1.5; color: var(--muted-c); max-width: 66ch; margin: 14px 0 0; }
+.cr-deck b { color: #e8eefc; font-weight: 700; }
+.cr-band { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-c); }
+.cr-band div b { display: block; font-size: 28px; font-weight: 700; font-style: italic; line-height: 1.05; }
+.cr-band div i { display: block; font-style: normal; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); font-weight: 700; }
+.cr-band .lead b { color: var(--amber); font-size: 36px; }
+.ato { display: grid; grid-template-columns: 72px 1fr; gap: 20px; margin-top: 20px; background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 18px 20px 14px; }
+.ato.t0 { border-inline-start: 5px solid var(--team-0); } .ato.t1 { border-inline-start: 5px solid var(--team-1); } .ato.ot { border-inline-start: 5px solid var(--roxo); }
+.ato-rom { text-align: right; }
+.ato .rom { font-size: 46px; font-weight: 700; font-style: italic; line-height: .9; color: rgba(232,238,252,0.16); }
+.ato .quando { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); margin-top: 6px; font-weight: 700; }
+.ato h3 { margin: 0; font-size: 26px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.ato-placar { font-size: 13px; color: var(--muted-c); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; margin-top: 10px; }
+.ato-placar b { font-size: 17px; color: var(--amber); background: #0a1120; border: 1px solid var(--line-c); border-radius: 3px; padding: 3px 9px; letter-spacing: 0; }
+.ato-placar .seta { opacity: .5; }
+.espinha { margin: 14px 0 0; padding: 0; list-style: none; position: relative; }
+.espinha::before { content: ''; position: absolute; left: 61px; top: 6px; bottom: 6px; width: 1px; background: rgba(255,255,255,0.08); }
+.espinha li { display: grid; grid-template-columns: 54px 22px 1fr; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 15px; }
+.espinha .t { text-align: right; font-size: 12.5px; color: var(--muted-c); font-weight: 700; }
+.espinha .m { justify-self: center; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: #101827; border: 1.5px solid var(--neutral, #64748b); }
+.espinha li.t0 .m { border-color: var(--team-0-hi); } .espinha li.t1 .m { border-color: var(--team-1-hi); }
+.espinha li.save .m { background: var(--win-c); border-color: var(--win-c); }
+.espinha li.gol .m { width: 15px; height: 15px; background: var(--amber); border-color: var(--amber); }
+.espinha li.gol { padding: 9px 0; }
+.espinha .dsc { color: var(--muted-c); }
+.espinha .dsc b { color: #e8eefc; font-weight: 700; }
+.espinha .dsc b.me { color: var(--me-c); }
+.espinha li.gol .dsc { font-size: 17px; }
+.espinha .sc { font-weight: 700; font-size: 13.5px; margin-left: 8px; padding: 1px 7px; border-radius: 3px; background: #0a1120; border: 1px solid var(--line-c); color: #e8eefc; }
+.espinha .meta { color: var(--faint-c); font-size: 13px; margin-top: 2px; }
+.cr-sec { margin: 40px 0 0; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted-c); font-weight: 700; border-bottom: 1px solid var(--line-c); padding-bottom: 9px; }
+.cr-cast { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+@media (max-width: 800px) { .cr-cast { grid-template-columns: 1fr; } .ato { grid-template-columns: 1fr; } .ato-rom { text-align: left; } }
+.cr-card { background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-radius: 6px; padding: 15px 17px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; }
+.cr-card.t0 { border-inline-start: 4px solid var(--team-0); } .cr-card.t1 { border-inline-start: 4px solid var(--team-1); } .cr-card.me { border-inline-start-color: var(--me-c); }
+.cr-card .papel { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+.cr-card h4 { margin: 5px 0 0; font-size: 22px; font-weight: 700; font-style: italic; }
+.cr-card.me h4 { color: var(--me-c); }
+.cr-card .linha { margin-top: 8px; font-size: 13px; color: var(--muted-c); }
+.cr-card .rs { text-align: right; }
+.cr-card .rs b { display: block; font-size: 32px; font-weight: 700; font-style: italic; line-height: 1; color: var(--amber); }
+.cr-card .rs b.good { color: var(--win-c); } .cr-card .rs b.bad { color: var(--loss-c); }
+.cr-card .rs i { display: block; font-style: normal; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted-c); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-goals, .fita .body, .oa, .sb-live.on i { transition: none !important; animation: none !important; }
+}
+
+/* Settings */
+.config-block { max-width: 640px; }
+.config-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.05); font-size: 15px; cursor: pointer; }
+.config-row:first-of-type { border-top: none; margin-top: 8px; }
+.config-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #f5b93d; flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+.config-row span small { display: block; color: rgba(232,238,252,0.45); font-size: 12.5px; margin-top: 2px; }
+.config-row > span { flex: 1; }
+.config-saved { font-size: 12.5px; margin-top: 8px; }
+.config-nota { font-size: 12.5px; line-height: 1.55; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05); }
+.config-nota b { color: var(--amber); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Portal renovation (08/30 dispatch). Each front writes ONLY inside its own
+   section below — that's what avoids merge conflicts across the 4
+   branches touching this file. Rule for everyone: no new hex, only
+   var(--token) from tokens.css or the hex values this file already uses.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── STATISTICS (#/estatisticas) ───────────────────────── */
+/* Broadcast redesign (08/30): the page went from a raw table + equal boxes
+   to sections with a rule, a Summary hero, Output cards with the HUD's
+   per-stat color (--stat-* tokens), a W/L bar in the splits,
+   and a magnitude bar in Plays. Zero new hex: var(--token) + rgba this
+   file already used. */
+
+/* entrance choreography: each section rises with the broadcast ease, staggered */
+.est-sec { animation: estIn var(--dur-slow) var(--ease-broadcast) both; }
+.est-sec:nth-of-type(2) { animation-delay: var(--delay-1); }
+.est-sec:nth-of-type(3) { animation-delay: var(--delay-2); }
+.est-sec:nth-of-type(n+4) { animation-delay: var(--delay-3); }
+@keyframes estIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* section header: amber tick + eyebrow + rule to the edge (broadcast
+   signature — same grammar as the Cronica's cr-sec, without depending on it) */
+.est-head { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; }
+.est-sec:first-of-type .est-head { margin-top: 2px; }
+.est-head::before { content: ''; width: 5px; height: 13px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
+.est-head::after { content: ''; flex: 1; height: 1px; background: var(--line-c); }
+
+/* Summary hero: a band of big numbers in an amber-edge panel (the anatomy
+   of cr-band/v2-band, with the eyebrow on top like the rest of v3) */
+.est-hero { display: flex; flex-wrap: wrap; gap: 20px 42px; align-items: flex-start; background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-inline-start: 5px solid var(--amber); border-radius: 6px; padding: 18px 24px 16px; }
+.est-h { min-width: 0; }
+.est-h b { display: block; font-size: 40px; font-weight: 700; font-style: italic; line-height: 1; margin-top: 7px; }
+.est-h i { display: block; font-style: normal; font-size: 12.5px; color: var(--muted-c); margin-top: 6px; }
+.est-h.lead b { font-size: 54px; color: var(--amber); }
+/* proportional W/L bar: green (win) over a dimmed red track; the 2px
+   stroke in the panel's color separates the two blocks (dataviz brand spec) */
+.est-vd { display: block; width: 132px; max-width: 100%; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--loss-c) 40%, transparent); overflow: hidden; margin-top: 9px; }
+.est-vd i { display: block; height: 100%; background: var(--win-c); box-shadow: 2px 0 0 var(--panel-1); }
+/* the same bar inside the win-rate cell of the splits, smaller and inline */
+.est-wr { display: inline-flex; align-items: center; gap: 9px; }
+.est-wr .est-vd { width: 64px; margin-top: 0; flex-shrink: 0; }
+
+/* Output: one card per metric with the stat's color on the edge, the number,
+   and the gauge (--tone per class; all tokens.css tokens) */
+.est-prod { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(188px, 100%), 1fr)); gap: 10px; }
+.est-p { --tone: var(--amber-chip); background: linear-gradient(180deg, var(--panel-0), var(--panel-1)); border: 1px solid var(--line-c); border-inline-start: 4px solid var(--tone); border-radius: 6px; padding: 12px 15px 11px; min-width: 0; }
+.est-p b { display: block; font-size: 28px; font-weight: 700; font-style: italic; line-height: 1.05; margin-top: 5px; color: var(--tone); }
+.est-p .d { font-size: 12.5px; margin-top: 4px; }
+.est-p.t-goal { --tone: var(--stat-goal); }
+.est-p.t-assist { --tone: var(--stat-assist); }
+.est-p.t-save { --tone: var(--stat-save); }
+.est-p.t-shot { --tone: var(--stat-shot); }
+.est-p.t-demo { --tone: var(--stat-demo); }
+.est-p.t-score { --tone: var(--accent-score); }
+.est-p.t-touch { --tone: var(--stat-touch); }
+.est-p.t-boost { --tone: var(--stat-boost); }
+.est-p.t-me { --tone: var(--me-c); }
+/* 0–100 gauge for percentages (conversion, possession): an honest scale, inset track */
+.est-meter { display: block; height: 5px; border-radius: 99px; background: var(--surface-inset); overflow: hidden; margin-top: 8px; }
+.est-meter i { display: block; height: 100%; border-radius: 99px; background: var(--tone); }
+
+/* Counter grid (Plays and Results): small KPI, many at once. */
+/* minmax(min(148px, 100%), …): the column never gets bigger than the container. Without min()
+   the grid overflows `.content` (155px at 375, because the sidebar is a fixed 220) and pushes
+   the PAGE sideways — measured by CDP. */
+.est-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr)); gap: 10px; }
+.est-cell { background: var(--panel-1); border: 1px solid var(--line-c); border-radius: 6px; padding: 10px 12px 9px; min-width: 0; }
+.est-cell b { display: block; font-size: 22px; font-weight: 700; font-style: italic; line-height: 1.15; margin-top: 4px; }
+.est-cell .d { font-size: 11.5px; margin-top: 3px; }
+/* a play label can be long ("Overtime goal") and a new game type's raw
+   name is a single long word: it wraps instead of overflowing the cell */
+.est-cell .eyebrow { display: block; overflow-wrap: anywhere; line-height: 1.25; }
+/* Plays magnitude bar: fraction of the most-counted play — visible ranking */
+.est-bar { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.05); overflow: hidden; margin-top: 8px; }
+.est-bar i { display: block; height: 100%; border-radius: 2px; background: var(--amber-chip); opacity: 0.65; }
+/* an extreme KPI is a link to the match — no underline, with a hover lift */
+a.est-link { display: block; text-decoration: none; color: inherit; transition: transform var(--dur-fast) var(--ease-broadcast), border-color var(--dur-fast); }
+a.est-link:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+a.est-link[data-kpi="me"] { border-inline-start: 4px solid var(--me-c); }
+a.est-link[data-kpi="hi"] { border-inline-start: 4px solid var(--amber); }
+a.est-link[data-kpi="rec"] { border-inline-start: 4px solid var(--roxo); }
+/* amendment 1: the two split tables side by side, stacked on narrow screens.
+   align-items: start — "By mode" usually has 1–2 rows and "By arena" 11: without this
+   the short panel stretches to the tall one's height and becomes empty space (seen in the screenshot). */
+.est-splits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: start; }
+@media (max-width: 900px) { .est-splits { grid-template-columns: 1fr; } }
+/* a 6-column table doesn't fit at 375px: the panel scrolls, not the whole page
+   (measured by CDP — without this the document went to 606px wide in a 375 viewport) */
+.est-tabela { overflow-x: auto; }
+.est-den { font-size: 12px; }
+/* auto-FILL and not auto-fit (a finding): with 1–2 KPIs — a thin period, no
+   extreme — auto-fit stretches the card across the full width and turns into a bar. */
+.est-kpis { grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); }
+.est-kpis .v3-kpi b { font-size: 26px; }
+@media (prefers-reduced-motion: reduce) {
+  .est-sec { animation: none; }
+  a.est-link { transition: none; }
+}
+
+
+/* ── RECORDS / COMPARE / Monthly report ──────────────────── */
+/* Two equal columns for the monthly report's two charts — .v3-mid is 1.5fr/1fr/1fr
+   (three panels of different weights) and doesn't fit a symmetric pair. */
+.vit-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+@media (max-width: 860px) { .vit-cols { grid-template-columns: 1fr; } }
+/* Panel header with a control on the right (Records heatmap): .v3-panel's
+   h4 has a bottom margin, which would misalign inside the flex row. */
+.vit-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.vit-panel-head h4 { margin: 0; }
+/* Records (broadcast redesign 08/30 — same treatment as Statistics): the
+   .bests-table died; the sheet became a grid of est-cell cards with the
+   record's color on the edge (inline, via recordColor → var(--token)) and on
+   the mark. The .bests-table rules from earlier in the file went with it. */
+.rec-vitrine .story h4 { font-size: 30px; }
+.rec-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.rec-card { border-inline-start-width: 4px; border-inline-start-style: solid; padding: 12px 15px 11px; }
+.rec-card b { font-size: 24px; }
+.rec-card .d { font-size: 12px; margin-top: 4px; }
+.rec-card .rec-ic { font-size: 16px; vertical-align: -3px; margin-inline-end: 5px; }
+/* record broken today: same amber-7% from the old row, now on the card, with
+   the border in rs-badge.mid's tone (no new alpha in the file) */
+.rec-card.best-new { background: rgba(245,185,61,0.07); border-color: rgba(245,185,61,0.5); }
+.best-tag { margin-left: 8px; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; background: #f5b93d; color: #10141f; }
+/* the heatmap panel snug to its content — it used to stretch the page's
+   width and become empty space (seen in the screenshot); its own margin since the section has no head */
+.rec-heat { width: fit-content; min-width: min(340px, 100%); margin-top: 26px; }
+
+
+/* ── PLAYERS / SEASONS / Official rank / Settings ──── */
+/* Seasons' automatic month: the .pill becomes an <a> (a link to Compare, already filtered) */
+a.pill { text-decoration: none; }
+/* rank KPI: the value is a NAME ("Grand Champion"), not a number — .v3-kpi
+   b's 30px italic overflows the 170px column. */
+.cad-rank b { font-size: 21px; line-height: 1.12; }
+/* with 1 playlist registered, .v3-kpis's auto-fit collapses the empty columns and
+   the single KPI becomes a 980px bar; auto-fill keeps the grid (measured by CDP). */
+.cad-ranks { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+
+

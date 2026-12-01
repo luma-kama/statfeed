@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Statfeed Score — so funktioniert die 0–10-Bewertung</title>
+<meta name="description" content="So funktioniert der Statfeed Score: eine 0-10-Bewertung pro Partie für Rocket League, gewichtet nach Kontext, ergebnisneutral, versioniert und nachprüfbar. Inklusive dem, was sie nicht sehen kann.">
+<link rel="canonical" href="https://statfeed.gg/de/score">
+<link rel="alternate" hreflang="en" href="https://statfeed.gg/score">
+<link rel="alternate" hreflang="pt-BR" href="https://statfeed.gg/pt-br/score">
+<link rel="alternate" hreflang="es" href="https://statfeed.gg/es/score">
+<link rel="alternate" hreflang="de" href="https://statfeed.gg/de/score">
+<link rel="alternate" hreflang="it" href="https://statfeed.gg/it/score">
+<link rel="alternate" hreflang="fr" href="https://statfeed.gg/fr/score">
+<link rel="alternate" hreflang="ru" href="https://statfeed.gg/ru/score">
+<link rel="alternate" hreflang="ja" href="https://statfeed.gg/ja/score">
+<link rel="alternate" hreflang="zh" href="https://statfeed.gg/zh/score">
+<link rel="alternate" hreflang="he" href="https://statfeed.gg/he/score">
+<link rel="alternate" hreflang="ar" href="https://statfeed.gg/ar/score">
+<link rel="alternate" hreflang="x-default" href="https://statfeed.gg/score">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Statfeed Score — so funktioniert die 0–10-Bewertung">
+<meta property="og:description" content="So funktioniert der Statfeed Score: eine 0-10-Bewertung pro Partie für Rocket League, gewichtet nach Kontext, ergebnisneutral, versioniert und nachprüfbar. Inklusive dem, was sie nicht sehen kann.">
+<meta property="og:image" content="https://statfeed.gg/hero-kickoff-goal-poster.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:url" content="https://statfeed.gg/de/score">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230d1220%27/><text x=%2734%27 y=%2746%27 font-family=%27Verdana,sans-serif%27 font-size=%2738%27 font-style=%27italic%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23ffd75e%27>S</text></svg>">
+<link rel="stylesheet" href="../statfeed.css">
+<style>
+/* ---- Score page: scale ruler + the autopsy scoreboard ---- */
+.scale-ruler { margin: 1.6rem 0 .4rem; }
+.scale-track {
+  position: relative; height: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-0));
+  border: 1px solid var(--border);
+}
+.scale-track .seg-blind {
+  position: absolute; top: 0; bottom: 0; left: 90%; right: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 6px,
+    color-mix(in srgb, var(--text-muted) 25%, transparent) 6px 8px);
+}
+.scale-tick {
+  position: absolute; top: -5px; width: 2px; height: 20px;
+  background: var(--text-secondary); transform: skewX(var(--skew));
+}
+.scale-tick.median { background: var(--accent-score); box-shadow: 0 0 10px color-mix(in srgb, var(--accent-score) 50%, transparent); }
+.scale-labels { position: relative; height: 2.6rem; margin-top: .5rem; font-size: .72rem; color: var(--text-muted); }
+.scale-labels span { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; white-space: nowrap; }
+.scale-labels .median { color: var(--accent-score); font-weight: 700; }
+/* The 9.5+ caption is centered on a point at 90% of the track; nowrap, its right half ran past the page edge in
+   German, Japanese and Russian. On a narrow page it wraps inside a width that keeps it on the page (a third line
+   ends inside the .4rem margin under the ruler, so the box keeps its height). */
+@container (max-width: 560px) {
+  .scale-labels span:last-child { white-space: normal; width: max-content; max-width: 6rem; }
+}
+.case-card { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; margin-top: 1rem; }
+@media (max-width: 720px) { .case-card { grid-template-columns: 1fr; } }
+.case-side { padding: 1.2rem 1.4rem; }
+.case-side .who { font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem; }
+.case-side .verdict-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2rem; padding: 0 .5rem; margin-bottom: .6rem;
+  font-weight: 700; font-style: italic; font-size: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent-score) 55%, transparent);
+  border-radius: var(--radius); color: var(--accent-score);
+  background: color-mix(in srgb, var(--accent-score) 8%, transparent);
+}
+.case-side ul { list-style: none; padding: 0; margin: 0; font-size: .9rem; color: var(--text-secondary); display: grid; gap: .25rem; }
+/* the game's TAB line, like on the scoreboard: mini caps label + tabular number */
+.tab-line { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: .2rem 0 .9rem; padding: .6rem .8rem;
+  background: var(--surface-inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab-line div { min-width: 3.2rem; }
+.tab-line i { display: block; font-style: normal; text-transform: uppercase; letter-spacing: 2px;
+  font-size: .6rem; font-weight: 600; color: var(--text-muted); margin-bottom: .1rem; }
+.tab-line b { font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.validity { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .validity { grid-template-columns: 1fr; } }
+.validity .num { display: block; font-weight: 700; font-style: italic; font-size: 1.9rem; color: var(--accent-score); }
+.validity .cap { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar container">
+    <a class="logo" href="./">STAT<span>FEED</span></a>
+    <nav class="main">
+      <a href="./#features">Features</a>
+      <a href="score">Score</a>
+      <a href="obs">OBS</a>
+      <a href="compare">Vergleich</a>
+      <a href="privacy">Datenschutz</a>
+      <a href="download">Download</a>
+      <select class="lang-picker" id="lang-picker" aria-label="Language"><option value="en">English</option><option value="pt-br">Português (Brasil)</option><option value="es">Español</option><option value="de" selected>Deutsch</option><option value="it">Italiano</option><option value="fr">Français</option><option value="ru">Русский</option><option value="ja">日本語</option><option value="zh">中文</option><option value="he">עברית</option><option value="ar">العربية</option></select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="container">
+      <span class="eyebrow">Die Bewertung</span>
+      <h1>STATFEED <span>SCORE</span></h1>
+      <p class="lede tagline">Eine 0&ndash;10-Bewertung für jede Partie, die du spielst &mdash; berechnet auf deinem PC, aus den Stats-API-Ereignissen des Spiels selbst, gewichtet danach, wann etwas passiert ist, und neutral zum Endstand.</p>
+      <p class="lede">Diese Seite beginnt mit dem, was sie <em>nicht</em> sehen kann &mdash; die blinden Flecken zuerst, denn genau das macht den Rest vertrauenswürdig.</p>
+      <p class="muted small">Neu hier? Lies die verständliche Erklärung <a href="what-is-statfeed-score">&ldquo;Was ist der Statfeed Score&rdquo;</a>. Neugierig, wie er im Vergleich zu anderen Tools abschneidet? Sieh dir den <a href="compare">Vergleich</a> an.</p>
+      <div class="scorebar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">Blinde Flecken, von Anfang an</span>
+      <h2>Was die Bewertung nicht sieht</h2>
+      <p class="lede">Die Stats API meldet Ereignisse &mdash; Tore, Saves, Schüsse, Ballkontakte. Sie meldet keine Positionierung. Alles unten ist für die Bewertung unsichtbar, dauerhaft oder bis es sich als messbar erweist:</p>
+      <ul class="honest-list">
+        <li><span class="mark">&times;</span><span><strong>Rotation und Positionierung.</strong> Genau dort zu sein, wo dein Team dich gebraucht hat, sodass nichts passiert ist &mdash; die beste Verteidigung erzeugt oft null Ereignisse.</span></li>
+        <li><span class="mark">&times;</span><span><strong>Shadow Defense.</strong> Der langsame Rückzug, der einen schlechten Schuss erzwingt, ist mehr wert als viele Saves und erzeugt überhaupt kein Ereignis.</span></li>
+        <li><span class="mark">&times;</span><span><strong>Boost-Ökonomie.</strong> Einen Gegner vom Boost abzuschneiden gewinnt Partien. Die API meldet das im laufenden Spiel nicht.</span></li>
+        <li><span class="mark">&times;</span><span><strong>Die Vorlage vor der Vorlage.</strong> Heute werden nur Tore, Vorlagen und Schüsse angerechnet. Der Ballkontakt, der die Chance geschaffen hat, die dein Mitspieler verpasst hat, steht auf unserer Messliste (mit einer Beweis-Schwelle), aber nicht in der Bewertung.</span></li>
+      </ul>
+      <p class="muted small">Hausregel: Nichts kommt in die Bewertung, ohne gemessenen Beleg dafür, dass es Tore vorhersagt. Signale in der Testphase erscheinen zuerst als Statistiken und Abzeichen &mdash; nie als stille Punkte.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">Eine echte Meinungsverschiedenheit, seziert</span>
+      <h2>Als das Spiel einen Spieler krönte und der Statfeed Score einen anderen wählte</h2>
+      <p class="lede">Partie #204, eine 1:3-Niederlage, echte Daten. Die MVP-Krone des Spiels ging an den Hattrick. Der Statfeed Score ging an den Spieler, der die Partie davor bewahrt hat, früher zu enden. Beides ist vertretbar &mdash; unseres ist nur explizit, warum:</p>
+      <div class="case-card">
+        <div class="panel case-side">
+          <div class="who">Die Krone des Spiels</div>
+          <span class="verdict-chip">6.0</span>
+          <div class="tab-line" aria-label="Scoreboard-Zeile des gekrönten Spielers">
+            <div><i>Punkte</i><b>603</b></div>
+            <div><i>Tore</i><b>3</b></div>
+            <div><i>Assists</i><b>0</b></div>
+            <div><i>Saves</i><b>0</b></div>
+            <div><i>Schüsse</i><b>4</b></div>
+          </div>
+          <ul>
+            <li>Ein Hattrick und die höchste Punktzahl auf dem Feld</li>
+            <li>Zwei der drei Tore fielen, als das Ergebnis bereits entschieden war</li>
+          </ul>
+        </div>
+        <div class="panel case-side">
+          <div class="who">Die Wahl des Statfeed Score</div>
+          <span class="verdict-chip">7.0</span>
+          <div class="tab-line" aria-label="Scoreboard-Zeile der Statfeed-Score-Wahl">
+            <div><i>Punkte</i><b>566</b></div>
+            <div><i>Tore</i><b>0</b></div>
+            <div><i>Assists</i><b>1</b></div>
+            <div><i>Saves</i><b>3</b></div>
+            <div><i>Schüsse</i><b>5</b></div>
+          </div>
+          <ul>
+            <li>Einer der Saves ein Epic Save, dazu ein Retter und eine Demo</li>
+            <li>Jedes dieser Ereignisse passierte, während die Partie noch nicht entschieden war</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1rem;">Die Punktzahl im Spiel belohnt Menge; der Statfeed Score gewichtet <em>wann</em> und <em>gegen welchen Spielstand</em>. In 87,5 % der Partien mit erfasster Krone stimmen beide überein (der Zufall läge bei 50 %). Die 12,5 %, bei denen sie es nicht tun, sind keine Fehlerquote &mdash; das ist die Bewertung, die eine Meinung hat, mit Beleg.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">Die Skala</span>
+      <h2>Was 6.5 bedeutet &mdash; und für wen</h2>
+      <p class="lede">Die Skala ist an echten Perzentilen einer deklarierten Basis verankert, nicht an einem Gefühl. <strong>6.5 = die mittlere Leistung der Kalibrierungsbasis.</strong> Die Hälfte aller echten Leistungen liegt darunter. Eine 6.4 ist keine schlechte Note &mdash; das ist die Mitte des Feldes, und die App sagt das jetzt direkt neben der Zahl.</p>
+      <div class="scale-ruler" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-tick" style="left:30%"></div>
+          <div class="scale-tick median" style="left:65%"></div>
+          <div class="scale-tick" style="left:90%"></div>
+          <div class="seg-blind"></div>
+        </div>
+        <div class="scale-labels">
+          <span style="left:30%">3.0<br>null Ereignisse</span>
+          <span class="median" style="left:65%">6.5<br>Median</span>
+          <span style="left:90%">9.5+<br>am wenigsten gemessen</span>
+        </div>
+      </div>
+      <p class="muted small">Die deklarierte Basis: 1.084 Spielerleistungen aus 271 Partien &mdash; alles 2v2, aus den Lobbys eines einzigen Spielers, einer Skill-Region. Das ist die Fußnote eines local-first Tools: Perzentile vergleichen dich mit <em>dieser Basis</em>, und die Basis wird bei jeder Zahl mitveröffentlicht. Über 9.0 ist die Skala am wenigsten vermessen (dort gibt es bisher wenige echte Leistungen) &mdash; die App markiert diese Bewertungen entsprechend. 3v3 bekommt eigene Ankerwerte, bevor die Skala je behauptet, über Modi hinweg zu vergleichen.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">Die Mechanik</span>
+      <h2>Was die Zahl bewegt</h2>
+      <div class="grid-2">
+        <div class="panel feature">
+          <h3>Ereignisse, direkt aus dem Spiel</h3>
+          <p>Tore, Vorlagen, Saves, Epic Saves, Schüsse, Demolierungen &mdash; erfasst von Rocket Leagues offizieller Stats API, in dem Moment, in dem sie passieren. Der einzige Minuspunkt der Bewertung ist ein Eigentor, und seit v2.0 kostet es eine feste Strafe: Das Modell weigert sich zu raten, ob dein Clear unter Druck eine Kontextstrafe verdient hätte.</p>
+        </div>
+        <div class="panel feature">
+          <h3>Kontextgewichtung</h3>
+          <p>Derselbe Save ist bei 2:2 mit noch 20 Sekunden auf der Uhr mehr wert als bei 5:0. Jedes Ereignis wird nach Spielstand und Uhr in diesem Moment gewichtet, gedeckelt bei 3&times;, damit kein einzelner Moment die Partie schluckt. Tore, die fallen, nachdem das Spiel bereits entschieden ist, zählen weniger &mdash; und der Partienbericht sagt das auch in Worten.</p>
+        </div>
+        <div class="panel feature">
+          <h3>Pro Minute Spielzeit</h3>
+          <p>Die Summe wird durch Minuten der <em>Spielzeit</em> geteilt, nicht der Echtzeit &mdash; Wiederholungen und Anstoß-Pausen verwässern niemandes Bewertung (früher taten sie das; genau das behebt v2.0). Danach wird das Ergebnis über die veröffentlichten Perzentil-Ankerwerte auf die 0&ndash;10-Skala übertragen.</p>
+        </div>
+        <div class="panel feature">
+          <h3>Was sie nie bewegt</h3>
+          <ul class="honest-list" style="margin-top:.4rem;">
+            <li><span class="mark">&times;</span><span><strong>Der Endstand.</strong> Kein Sieg-Bonus. Die Korrelation mit dem Gewinnen muss aus dem Spiel <em>entstehen</em> &mdash; und das tut sie (siehe unten).</span></li>
+            <li><span class="mark">&times;</span><span><strong>Style.</strong> Flip Resets und Ceiling Shots bringen Abzeichen, niemals Punkte.</span></li>
+            <li><span class="mark">&times;</span><span><strong>Der Abschluss deines Mitspielers.</strong> Angerechnet wird die geschaffene Chance, nicht ob sie verwertet wurde.</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:1.2rem;">Wir veröffentlichen die Invarianten (diese Seite) und das Änderungsprotokoll (unten). Die Preisliste pro Ereignis veröffentlichen wir bewusst nicht als Farming-Menü &mdash; aber jede Partie, die du spielst, exportiert einen vollständigen Beleg mit den exakten Parametern ihrer Version, sodass jeder die Rechnung mit echten Daten nachvollziehen kann.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">An der Realität gemessen</span>
+      <h2>An der Realität gemessen, in Zahlen</h2>
+      <p class="lede">Eine Bewertung, die um Respekt bittet, sollte ihr eigenes Audit veröffentlichen. Gemessen an der vollständigen lokalen Basis (271 Partien, neu vermessen unter SFS-2.1, Aug. 2026):</p>
+      <div class="validity">
+        <div class="panel">
+          <span class="num">91.9%</span>
+          <span class="cap">der Partien: Der höchste Statfeed Score auf dem Feld steht im Gewinnerteam &mdash; bei null Sieg-Bonus in der Formel. Die Korrelation entsteht aus dem Spiel.</span>
+        </div>
+        <div class="panel">
+          <span class="num">87.5%</span>
+          <span class="cap">Übereinstimmung mit der eigenen MVP-Krone des Spiels im Gewinnerteam (Zufallsniveau: 50 %). Die Abweichungen sind die Meinung der Bewertung &mdash; dokumentiert, nicht versteckt.</span>
+        </div>
+        <div class="panel">
+          <span class="num">~40%</span>
+          <span class="cap">deiner Bewertungs-Varianz ist dein Team, nicht du (gemessen: ICC 0,42). Das ist die Obergrenze jeder Partie-für-Partie-Bewertung in einem Teamspiel &mdash; Durchschnitte über ~20 Partien sind der Punkt, an dem die Zahl <em>dir</em> gehört.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">Versioniert &amp; nachprüfbar</span>
+      <h2>Das Kleingedruckte, das sie zitierfähig macht</h2>
+      <dl class="fine-print">
+        <dt>Eingefrorene Historie</dt>
+        <dd>Deine Bewertung wird berechnet und <strong>beim Abpfiff eingefroren</strong>, versehen mit der Modellversion. Neukalibrierungen gelten ab diesem Tag &mdash; eine Bewertung, die du schon hast, ändert sich nie im Stillen: wenn eine Version die Historie neu berechnet, sagt sie das hier und im <a href="changelog">Changelog</a>.</dd>
+        <dt>Versions-Änderungsprotokoll</dt>
+        <dd><strong>SFS-2.2</strong> (Sep 2026) &mdash; Center, Clear und erster Kontakt zählen jetzt (Gewichte 6 / 12 / 3, fester Multiplikator 1,0); Anker auf der realen Basis neu kalibriert (1.594 Stichproben). Nach der Regel ist das ein Patch (Rangkorrelation 0,9999; p95 der Bewertungsänderung 0,00). Die Historie wurde unter dieser Version neu berechnet &mdash; angekündigt, nicht still: die meisten alten Bewertungen bewegen sich um eine Stelle, 0,1 bis 0,3; der Rekord für die beste Bewertung behielt seinen Besitzer. &middot; <strong>SFS-2.1</strong> (Aug. 2026) &mdash; zwei Korrekturen an der Ereignis-REIHENFOLGE: Die Vorlage erbt jetzt den Kontext-Hebel des NÄCHSTEN Tores des Teams statt des vorherigen, und der Spielstand eines Tores wird erfasst, bevor das Tor fällt, nicht danach. Die Skala selbst bleibt unverändert &mdash; ein Patch, kein neuer Ankersatz (Rangkorrelation 0,999 gegenüber v2.0). Die Historie wurde unter dieser Version neu berechnet: Die früheren Zahlen waren ein Messfehler, nicht die Methode des letzten Monats. &middot; <strong>SFS-2.0</strong> (Aug. 2026) &mdash; Nenner aus der Spielzeit; feste Eigentor-Strafe; Ankerwerte neu kalibriert an 1.075 Stichproben. Nach unserer eigenen Versionierungsregel (Rangkorrelation 0,945 gegenüber v1) ist das eine neue Hauptversion &mdash; kein stiller Patch. &middot; <strong>SFS-1.0-beta</strong> (Jul. 2026) &mdash; erste kalibrierte Version.</dd>
+        <dt>Der Beleg</dt>
+        <dd>Jede Partie exportiert einen JSON-Beleg: die Ereignisse, die in die Bewertung eingeflossen sind, den Spielstand- und Uhr-Kontext jedes einzelnen, den verwendeten Divisor, die vollständigen Parameter dieser Version und die daraus resultierenden Bewertungen. Nicht einverstanden mit einer Zahl? Rechne nach &mdash; der Streit dreht sich dann um eine aufgelistete Tatsache, nicht um eine Black Box.</dd>
+        <dt>Was nicht als Partie zählt</dt>
+        <dd>Unentschieden, die durchs Verlassen entschieden wurden, Fragmente unter einer Minute und abgebrochene Partien fließen nie in die Skala ein. Kampflose Niederlagen werden als W.O. gekennzeichnet. Alternative Modi (Dropshot, Hoops, Rumble&hellip;) liegen heute außerhalb der bewerteten Population &mdash; das ist als Entscheidung erklärt, nicht als Bug stehengelassen.</dd>
+      </dl>
+      <p class="muted small">Gebaut, damit die Zahl überprüft werden kann, nicht geglaubt. Wenn du Statfeed nutzt und mit einer Bewertung streiten willst &mdash; gut so. Exportier den Beleg und streite mit den aufgelisteten Fakten.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <nav>
+      <a href="./">Start</a>
+      <a href="obs">OBS</a>
+      <a href="compare">Vergleich</a>
+      <a href="privacy">Datenschutz</a>
+      <a href="download">Download</a>
+      <a href="changelog">Changelog</a>
+      <a href="https://github.com/luma-kama/statfeed">Quellcode</a>
+    </nav>
+    <p>Statfeed ist ein kostenloses, unabhängiges Tool, gebaut von einem Spieler mit einem Team aus KI-Agenten. Es steht in keiner Verbindung zu Psyonix LLC oder Epic Games, Inc. und wird von keinem der beiden unterstützt oder gesponsert. Rocket League ist eine Marke von Psyonix LLC. Statfeed liest die offizielle Stats API des Spiels aus, die der Spieler in der eigenen Konfigurationsdatei des Spiels aktiviert.</p>
+    <p class="translation-note">Diese Seite ist eine maschinelle Übersetzung, die noch kein Muttersprachler geprüft hat. Wo sie von der englischen Seite abweicht, gilt die englische Seite.</p>
+  </div>
+</footer>
+<script>
+document.getElementById('lang-picker').addEventListener('change', function () {
+  try { localStorage.setItem('statfeed.lang', this.value); } catch (e) {}
+  location.href = '../' + (this.value === 'en' ? '' : this.value + '/') + 'score.html';
+});
+</script>
+</body>
+</html>

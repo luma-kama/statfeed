@@ -1,0 +1,22 @@
+# Statfeed
+
+> Statfeed is a free, open-source (AGPL-3.0), local tool for Rocket League on Windows: it reads the game's official Stats API while you play, shows a live broadcast-style HUD (also usable as an OBS browser source) and keeps a private match history on your own PC. No account, no cloud, nothing uploaded.
+
+- It rates every player in every match with the Statfeed Score, an open formula documented in full.
+- It runs only on your machine; the server listens on localhost and there is no telemetry. The one optional update check ships turned off.
+- Install on Windows with one PowerShell line from the latest GitHub release; Linux runs from source.
+- Not affiliated with, endorsed by, or sponsored by Psyonix or Epic Games. Rocket League is a trademark of Psyonix LLC.
+- Statfeed was designed, written, tested and reviewed by a team of AI agents directed by one person. The interface and this site are available in 11 languages: English, plus 10 machine translations that no native speaker has reviewed yet.
+
+## Docs
+
+- [README](https://github.com/luma-kama/statfeed/blob/HEAD/README.md): what it is, how to install it, how to build it
+- [INSTALL](https://github.com/luma-kama/statfeed/blob/HEAD/INSTALL.md): the install and uninstall steps in detail
+- [AGENTS](https://github.com/luma-kama/statfeed/blob/HEAD/AGENTS.md): guide for AI coding agents working in the repository
+- [OBS](https://statfeed.gg/obs): put the HUD on stream as a browser source
+- [Statfeed Score](https://statfeed.gg/score): how the rating is computed
+
+## Source and releases
+
+- [Source code](https://github.com/luma-kama/statfeed)
+- [Latest release](https://github.com/luma-kama/statfeed/releases/latest)

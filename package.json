@@ -1,0 +1,33 @@
+{
+  "name": "statfeed",
+  "version": "0.2.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "workspaces": ["server", "web"],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "sim": "npm run sim -w server --",
+    "setup": "npm run setup -w server --",
+    "doctor": "npm run doctor -w server --",
+    "backfill": "npm run backfill -w server --",
+    "raw:compress": "npm run raw:compress -w server --",
+    "fixture:clean": "npm run fixture:clean -w server --",
+    "build": "npm run build -w web && npm run build -w server",
+    "start": "npm run start -w server",
+    "test": "npm test -w server && npm test -w web && node site/build.test.mjs",
+    "release": "npm run build && node scripts/build-release.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true
+  }
+}
